@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from app.i18n import t
 from app.models import ClarifyingQuestion, KBRule, ProjectContext
 
 # Reference commissioning date for a *newly planned* system (no existing system).
@@ -101,37 +102,47 @@ def retrieve(rules: list[KBRule], ctx: ProjectContext) -> dict[str, list[KBRule]
     return {"applicable": applicable, "announced": announced, "outdated": outdated}
 
 
-def generate_clarifying_questions(ctx: ProjectContext) -> list[ClarifyingQuestion]:
-    """Ask only for decisive missing inputs (the 'I ask you' behavior)."""
+def generate_clarifying_questions(ctx: ProjectContext, lang: str = "en") -> list[ClarifyingQuestion]:
+    """Ask only for decisive missing inputs (the 'I ask you' behavior). Bilingual."""
     q: list[ClarifyingQuestion] = []
     if not ctx.state and not ctx.address and not ctx.plz:
         q.append(ClarifyingQuestion(
             field="address",
-            question="What is the address or postal code of the building?",
-            why="Determines the state (building law) and the responsible grid operator.",
+            question=t(lang, "What is the address or postal code of the building?",
+                       "Wie lautet die Adresse oder Postleitzahl des Gebäudes?"),
+            why=t(lang, "Determines the state (building law) and the responsible grid operator.",
+                  "Bestimmt Bundesland (Baurecht) und zuständigen Netzbetreiber."),
         ))
     if ctx.existing_pv and not ctx.existing_pv_commissioning:
         q.append(ClarifyingQuestion(
             field="existing_pv_commissioning",
-            question="When was the existing PV system commissioned (date)?",
-            why="The rules on feed-in tariffs and controllability have changed several times — the date decides which ones apply.",
+            question=t(lang, "When was the existing PV system commissioned (date)?",
+                       "Wann wurde die bestehende PV-Anlage in Betrieb genommen (Datum)?"),
+            why=t(lang, "The rules on feed-in tariffs and controllability have changed several times — the date decides which ones apply.",
+                  "Die Regeln zu Vergütung und Steuerbarkeit haben sich mehrfach geändert — das Datum entscheidet, welche gelten."),
         ))
     if "pv" in ctx.measures and ctx.planned_pv_kwp is None and ctx.roof_area_m2 is None:
         q.append(ClarifyingQuestion(
             field="roof_area_m2",
-            question="How large is the usable roof area (m2), or what system size (kWp) is planned?",
-            why="Determines capacity, feed-in tariff tier, smart-meter requirement (>7 kW) and the 60% rule.",
+            question=t(lang, "How large is the usable roof area (m2), or what system size (kWp) is planned?",
+                       "Wie groß ist die nutzbare Dachfläche (m²) bzw. welche Anlagengröße (kWp) ist geplant?"),
+            why=t(lang, "Determines capacity, feed-in tariff tier, smart-meter requirement (>7 kW) and the 60% rule.",
+                  "Bestimmt Leistung, Vergütungsstufe, Smart-Meter-Pflicht (>7 kW) und 60 %-Regel."),
         ))
     if "pv" in ctx.measures and ctx.annual_consumption_kwh is None:
         q.append(ClarifyingQuestion(
             field="annual_consumption_kwh",
-            question="What is the annual electricity consumption (kWh)?",
-            why="Affects self-consumption, full vs. partial feed-in and the battery size.",
+            question=t(lang, "What is the annual electricity consumption (kWh)?",
+                       "Wie hoch ist der jährliche Stromverbrauch (kWh)?"),
+            why=t(lang, "Affects self-consumption, full vs. partial feed-in and the battery size.",
+                  "Beeinflusst Eigenverbrauch, Voll- vs. Teileinspeisung und die Speichergröße."),
         ))
     if "wallbox" in ctx.measures and ctx.planned_wallbox_kw is None:
         q.append(ClarifyingQuestion(
             field="planned_wallbox_kw",
-            question="What wallbox power is planned (e.g. 11 kW or 22 kW)?",
-            why="Up to 11 kW only registration is needed; above 11 kW approval from the grid operator is required.",
+            question=t(lang, "What wallbox power is planned (e.g. 11 kW or 22 kW)?",
+                       "Welche Wallbox-Leistung ist geplant (z. B. 11 kW oder 22 kW)?"),
+            why=t(lang, "Up to 11 kW only registration is needed; above 11 kW approval from the grid operator is required.",
+                  "Bis 11 kW nur Anmeldung, über 11 kW ist eine Genehmigung des Netzbetreibers nötig."),
         ))
     return q

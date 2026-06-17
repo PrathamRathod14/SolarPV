@@ -10,6 +10,7 @@ from pathlib import Path
 
 import yaml
 
+from app.i18n import t
 from app.models import AssessmentResponse, ProjectContext
 
 _YF = yaml.safe_load((Path(__file__).resolve().parent.parent / "data" / "yield_factors.yaml").read_text("utf-8"))
@@ -58,7 +59,7 @@ def _suitability(yf: float) -> tuple[str, int]:
     return "limited", 35
 
 
-def assess(ctx: ProjectContext) -> AssessmentResponse:
+def assess(ctx: ProjectContext, lang: str = "en") -> AssessmentResponse:
     res = AssessmentResponse()
     kwp = pv_capacity_kwp(ctx)
     yf = specific_yield(ctx.state, ctx.roof_azimuth_deg, ctx.roof_tilt_deg)
@@ -82,38 +83,58 @@ def assess(ctx: ProjectContext) -> AssessmentResponse:
     res.score = base_score if kwp else 0
     if ctx.shading in ("medium", "high"):
         res.score = max(0, res.score - (10 if ctx.shading == "medium" else 25))
-        res.notes.append("Shading reported — yield may drop significantly; a shading analysis is recommended.")
+        res.notes.append(t(lang,
+            "Shading reported — yield may drop significantly; a shading analysis is recommended.",
+            "Verschattung gemeldet — Ertrag kann deutlich sinken; eine Verschattungsanalyse wird empfohlen."))
 
     # notes
     if kwp:
-        res.notes.append(f"Estimated capacity ~{kwp} kWp, rough annual yield ~{res.annual_yield_kwh} kWh "
-                         f"(specific yield {yf} kWh/kWp). These values are an initial orientation, not a forecast.")
+        res.notes.append(t(lang,
+            f"Estimated capacity ~{kwp} kWp, rough annual yield ~{res.annual_yield_kwh} kWh "
+            f"(specific yield {yf} kWh/kWp). These values are an initial orientation, not a forecast.",
+            f"Geschätzte Leistung ~{kwp} kWp, grober Jahresertrag ~{res.annual_yield_kwh} kWh "
+            f"(spez. Ertrag {yf} kWh/kWp). Werte sind eine erste Orientierung, keine Prognose."))
     if ctx.roof_azimuth_deg is not None and not (135 <= ctx.roof_azimuth_deg <= 225):
-        res.notes.append("Roof is not south-facing — east/west can still be worthwhile (more even generation).")
+        res.notes.append(t(lang,
+            "Roof is not south-facing — east/west can still be worthwhile (more even generation).",
+            "Dach nicht süd-orientiert — Ost/West kann dennoch sinnvoll sein (gleichmäßigere Erzeugung)."))
 
     # open points
     res.open_points = [
-        "Actual grid connection capacity at the house connection",
-        "Desired metering concept (self-consumption, §14a EnWG meter)",
-        "Structural load / roof condition for module mounting",
+        t(lang, "Actual grid connection capacity at the house connection",
+          "Konkrete Netzanschlusskapazität am Hausanschluss"),
+        t(lang, "Desired metering concept (self-consumption, §14a EnWG meter)",
+          "Gewünschtes Messkonzept (Eigenverbrauch, § 14a-Zähler)"),
+        t(lang, "Structural load / roof condition for module mounting",
+          "Statik / Dachzustand für die Modulmontage"),
     ]
     if "wallbox" in ctx.measures and (ctx.planned_wallbox_kw or 0) > 11:
-        res.open_points.append("Approval of the >11 kW Wallbox from the grid operator")
+        res.open_points.append(t(lang, "Approval of the >11 kW Wallbox from the grid operator",
+                                 "Genehmigung der >11-kW-Wallbox beim Netzbetreiber"))
 
     # next steps (prioritized)
     res.next_steps = [
-        "Have the roof area, orientation and shading inspected on site",
-        "Obtain and compare 2-3 quotes from specialist companies",
-        "Clarify grid registration and metering concept with the grid operator",
-        "Apply for funding (e.g. KfW 270) before placing the order",
+        t(lang, "Have the roof area, orientation and shading inspected on site",
+          "Dachfläche, Ausrichtung und Verschattung vor Ort prüfen lassen"),
+        t(lang, "Obtain and compare 2-3 quotes from specialist companies",
+          "2–3 Angebote von Fachbetrieben einholen und vergleichen"),
+        t(lang, "Clarify grid registration and metering concept with the grid operator",
+          "Netzanmeldung und Messkonzept mit dem Netzbetreiber klären"),
+        t(lang, "Apply for funding (e.g. KfW 270) before placing the order",
+          "Förderung (z. B. KfW 270) vor Auftragsvergabe beantragen"),
     ]
 
     # questions to ask the installer (user-centric, requested in the challenge)
     res.installer_questions = [
-        "How many kWp realistically fit on my roof (after structural load, clearances, shading)?",
-        "Do you recommend partial or full feed-in for my consumption profile?",
-        "Which battery storage is economically sensible for my consumption?",
-        "Do you handle grid registration, MaStR registration and the commissioning report?",
-        "How do you implement the §14a EnWG control (wallbox/heat pump) and the metering concept?",
+        t(lang, "How many kWp realistically fit on my roof (after structural load, clearances, shading)?",
+          "Welche kWp passen realistisch auf mein Dach (nach Statik, Abständen, Verschattung)?"),
+        t(lang, "Do you recommend partial or full feed-in for my consumption profile?",
+          "Empfehlen Sie Teil- oder Volleinspeisung für mein Verbrauchsprofil?"),
+        t(lang, "Which battery storage is economically sensible for my consumption?",
+          "Welcher Speicher ist für meinen Verbrauch wirtschaftlich sinnvoll?"),
+        t(lang, "Do you handle grid registration, MaStR registration and the commissioning report?",
+          "Übernehmen Sie Netzanmeldung, MaStR-Registrierung und Inbetriebnahmeprotokoll?"),
+        t(lang, "How do you implement the §14a EnWG control (wallbox/heat pump) and the metering concept?",
+          "Wie setzen Sie die § 14a-Steuerung (Wallbox/Wärmepumpe) und das Messkonzept um?"),
     ]
     return res

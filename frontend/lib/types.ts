@@ -26,6 +26,10 @@ export interface KBRule {
   value: Record<string, unknown>;
   uncertainties: string[];
   review_needed?: string | null;
+  title_de?: string;
+  statement_de?: string;
+  uncertainties_de?: string[];
+  review_needed_de?: string | null;
   source: Source;
   tags: string[];
 }

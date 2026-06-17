@@ -1,4 +1,4 @@
-"""Grounded, source-cited answer generation.
+"""Grounded, source-cited answer generation (bilingual EN/DE).
 
 Design: retrieval is deterministic; the LLM only *phrases* an answer over the rules we already
 selected, and is forbidden from using outside knowledge. If the LLM is unavailable, a deterministic
@@ -11,54 +11,64 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from app.i18n import DISCLAIMER, norm, t
 from app.models import AnswerResponse, Citation, KBRule, ProjectContext
 from app.services.llm import LLMUnavailable, chat
 from app.services.retrieval import generate_clarifying_questions, retrieve
 
 _CACHE_PATH = Path(__file__).resolve().parent.parent / "demo" / "cached_answers.json"
 
-SYSTEM_PROMPT = (
-    "You are a source-based assistant for decentralized energy projects (PV, battery storage, wallbox, "
-    "heat pump) in Germany. You answer the question EXCLUSIVELY based on the rules (RULES) provided "
-    "below. Do not invent facts and do NOT use any external knowledge. "
-    "If the rules do not cover the question, say so clearly and recommend a review by a specialist "
-    "company (set out_of_scope=true). Cite every key statement with the rule ID in square brackets, "
-    "e.g. [eeg-feedin-teileinspeisung-2026h1]. Clearly distinguish between currently valid, announced "
-    "and outdated rules. Write clearly in English, understandable for laypeople too. "
-    "Answer as JSON: {\"answer\": str, \"used_rule_ids\": [str], \"out_of_scope\": bool}."
-)
+
+def _system_prompt(lang: str) -> str:
+    language = "German" if norm(lang) == "de" else "English"
+    return (
+        "You are a source-based assistant for decentralized energy projects (PV, battery storage, "
+        "wallbox, heat pump) in Germany. You answer the question EXCLUSIVELY based on the rules "
+        "(RULES) provided below. Do not invent facts and do NOT use any external knowledge. If the "
+        "rules do not cover the question, say so clearly and recommend a review by a specialist "
+        "company (set out_of_scope=true). Cite every key statement with the rule ID in square "
+        "brackets, e.g. [eeg-feedin-teileinspeisung-2026h1]. Clearly distinguish between currently "
+        f"valid, announced and outdated rules. Write the answer in {language}, understandable for "
+        "laypeople too. Answer as JSON: "
+        '{"answer": str, "used_rule_ids": [str], "out_of_scope": bool}.'
+    )
 
 
-def _summarize_context(ctx: ProjectContext) -> str:
+def _summarize_context(ctx: ProjectContext, lang: str) -> str:
+    de = norm(lang) == "de"
     bits = []
     if ctx.address or ctx.plz:
-        bits.append(f"Location: {ctx.address or ''} {ctx.plz or ''}".strip())
+        bits.append(f"{'Standort' if de else 'Location'}: {ctx.address or ''} {ctx.plz or ''}".strip())
     if ctx.state:
-        bits.append(f"State: {ctx.state}")
+        bits.append(f"{'Bundesland' if de else 'State'}: {ctx.state}")
     if ctx.grid_operator:
-        bits.append(f"Grid operator: {ctx.grid_operator}")
+        bits.append(f"{'Netzbetreiber' if de else 'Grid operator'}: {ctx.grid_operator}")
     if ctx.building_type:
-        bits.append(f"Building: {ctx.building_type}")
+        bits.append(f"{'Gebäude' if de else 'Building'}: {ctx.building_type}")
     if ctx.planned_pv_kwp:
-        bits.append(f"planned PV: {ctx.planned_pv_kwp} kWp")
+        bits.append(f"{'geplante PV' if de else 'planned PV'}: {ctx.planned_pv_kwp} kWp")
     if ctx.planned_wallbox_kw:
-        bits.append(f"planned wallbox: {ctx.planned_wallbox_kw} kW")
+        bits.append(f"{'geplante Wallbox' if de else 'planned wallbox'}: {ctx.planned_wallbox_kw} kW")
     if ctx.planned_heatpump:
-        bits.append("heat pump planned")
+        bits.append("Wärmepumpe geplant" if de else "heat pump planned")
     if ctx.annual_consumption_kwh:
-        bits.append(f"Consumption: {ctx.annual_consumption_kwh} kWh/yr")
+        bits.append(f"{'Verbrauch' if de else 'Consumption'}: {ctx.annual_consumption_kwh} kWh/a")
     if ctx.existing_pv:
-        bits.append(f"Existing PV present (commissioned {ctx.existing_pv_commissioning or 'unknown'})")
-    return "; ".join(bits) or "no details provided"
+        bits.append(
+            f"{'Bestand-PV vorhanden' if de else 'Existing PV present'} "
+            f"({'IBN' if de else 'commissioned'} {ctx.existing_pv_commissioning or ('unbekannt' if de else 'unknown')})"
+        )
+    return "; ".join(bits) or ("keine Angaben" if de else "no details provided")
 
 
-def _serialize_rules(buckets: dict[str, list[KBRule]]) -> str:
+def _serialize_rules(buckets: dict[str, list[KBRule]], lang: str) -> str:
     label = {"applicable": "CURRENTLY VALID", "announced": "ANNOUNCED", "outdated": "OUTDATED"}
     lines: list[str] = []
     for key in ("applicable", "announced", "outdated"):
         for r in buckets[key]:
+            loc = r.localized(lang)
             lines.append(
-                f"[{r.id}] ({label[key]}) {r.title}\n  {r.statement}\n"
+                f"[{r.id}] ({label[key]}) {loc['title']}\n  {loc['statement']}\n"
                 f"  Source: {r.source.name} (as of {r.source.as_of}); Status: {r.status}"
             )
     return "\n".join(lines) if lines else "(no matching rules found)"
@@ -76,30 +86,34 @@ def _citations(rules: list[KBRule]) -> list[Citation]:
     ]
 
 
-def _template_answer(question: str, ctx: ProjectContext, buckets: dict[str, list[KBRule]]) -> str:
+def _template_answer(ctx: ProjectContext, buckets: dict[str, list[KBRule]], lang: str) -> str:
     out: list[str] = []
     if buckets["applicable"]:
-        out.append("**Currently valid for your project:**")
+        out.append(t(lang, "**Currently valid for your project:**", "**Aktuell geltend für Ihr Projekt:**"))
         for r in buckets["applicable"]:
-            out.append(f"- {r.statement} [{r.id}]")
+            out.append(f"- {r.localized(lang)['statement']} [{r.id}]")
     if buckets["announced"]:
-        out.append("\n**Announced / in preparation (not yet authoritative):**")
+        out.append(t(lang, "\n**Announced / in preparation (not yet authoritative):**",
+                     "\n**Angekündigt / in Vorbereitung (noch nicht maßgeblich):**"))
         for r in buckets["announced"]:
-            out.append(f"- {r.statement} [{r.id}]")
+            out.append(f"- {r.localized(lang)['statement']} [{r.id}]")
     if buckets["outdated"]:
-        out.append("\n**Outdated (common misconception):**")
+        out.append(t(lang, "\n**Outdated (common misconception):**", "\n**Veraltet (häufiges Missverständnis):**"))
         for r in buckets["outdated"]:
-            out.append(f"- {r.statement} [{r.id}]")
+            out.append(f"- {r.localized(lang)['statement']} [{r.id}]")
     if not any(buckets.values()):
-        return ("The knowledge base contains no matching rules for this question. "
-                "Please have this point reviewed by a qualified installer.")
+        return t(lang,
+                 "The knowledge base contains no matching rules for this question. Please have this "
+                 "point reviewed by a qualified installer.",
+                 "Zu dieser Frage liegen in der Wissensbasis keine passenden Regeln vor. Bitte lassen "
+                 "Sie den Punkt von einem Fachbetrieb prüfen.")
     return "\n".join(out)
 
 
-def answer_question(question: str, ctx: ProjectContext, rules: list[KBRule]) -> AnswerResponse:
+def answer_question(question: str, ctx: ProjectContext, rules: list[KBRule], lang: str = "en") -> AnswerResponse:
     buckets = retrieve(rules, ctx)
     surfaced = _all_surfaced(buckets)
-    clarifying = generate_clarifying_questions(ctx)
+    clarifying = generate_clarifying_questions(ctx, lang)
     out_of_scope = not surfaced
 
     answer_text = ""
@@ -107,40 +121,45 @@ def answer_question(question: str, ctx: ProjectContext, rules: list[KBRule]) -> 
     if surfaced:
         try:
             user = (
-                f"FRAGE: {question}\n\n"
-                f"PROJEKTKONTEXT: {_summarize_context(ctx)}\n\n"
-                f"REGELN:\n{_serialize_rules(buckets)}"
+                f"QUESTION: {question}\n\n"
+                f"PROJECT CONTEXT: {_summarize_context(ctx, lang)}\n\n"
+                f"RULES:\n{_serialize_rules(buckets, lang)}"
             )
-            raw = chat(SYSTEM_PROMPT, user, json_mode=True)
+            raw = chat(_system_prompt(lang), user, json_mode=True)
             parsed = json.loads(raw)
             answer_text = parsed.get("answer", "").strip()
             out_of_scope = bool(parsed.get("out_of_scope", False))
         except (LLMUnavailable, json.JSONDecodeError, KeyError):
-            cached_hit = _load_cached(question)
+            cached_hit = _load_cached(question, lang)
             if cached_hit:
                 answer_text, cached = cached_hit, True
             else:
-                answer_text = _template_answer(question, ctx, buckets)
+                answer_text = _template_answer(ctx, buckets, lang)
     else:
-        answer_text = _template_answer(question, ctx, buckets)
+        answer_text = _template_answer(ctx, buckets, lang)
 
     return AnswerResponse(
-        answer=answer_text or _template_answer(question, ctx, buckets),
+        answer=answer_text or _template_answer(ctx, buckets, lang),
         citations=_citations(surfaced),
         applicable_rules=surfaced,
         clarifying_questions=clarifying,
         out_of_scope=out_of_scope,
         cached=cached,
+        disclaimer=DISCLAIMER[norm(lang)],
     )
 
 
-def _load_cached(question: str) -> str | None:
+def _load_cached(question: str, lang: str) -> str | None:
     try:
         cache = json.loads(_CACHE_PATH.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
         return None
     key = question.strip().lower()
+    want = norm(lang)
     for entry in cache.get("answers", []):
-        if entry.get("match", "").lower() in key or key in entry.get("match", "").lower():
+        if entry.get("lang", "en") != want:
+            continue
+        match = entry.get("match", "").lower()
+        if match and (match in key or key in match):
             return entry.get("answer")
     return None

@@ -10,12 +10,13 @@ import { MapView } from "@/components/MapView";
 import { AnswerView } from "@/components/AnswerView";
 import { SourcePanel } from "@/components/SourcePanel";
 import { RoofVisionPanel } from "@/components/RoofVisionPanel";
+import { STR, localizeRule, type Lang } from "@/lib/i18n";
 
-const MEASURES: { key: Topic; label: string; icon: string }[] = [
-  { key: "pv", label: "PV system", icon: "solararray" },
-  { key: "battery", label: "Battery storage", icon: "battery" },
-  { key: "wallbox", label: "Wallbox", icon: "wallbox" },
-  { key: "heatpump", label: "Heat pump", icon: "heatpump" },
+const MEASURES: { key: Topic; icon: string }[] = [
+  { key: "pv", icon: "solararray" },
+  { key: "battery", icon: "battery" },
+  { key: "wallbox", icon: "wallbox" },
+  { key: "heatpump", icon: "heatpump" },
 ];
 
 const BRAUNSCHWEIG: ProjectContext = {
@@ -31,14 +32,17 @@ type Result = {
   clarifying: ClarifyingQuestion[];
   assessment: AssessmentResponse;
   answer: AnswerResponse;
+  lang: Lang;
 };
 
 export default function Home() {
+  const [lang, setLang] = useState<Lang>("de");
   const [form, setForm] = useState<ProjectContext>({ measures: ["pv"], usage: "residential", existing_pv: false });
   const [result, setResult] = useState<Result | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
+  const t = STR[lang];
 
   function set<K extends keyof ProjectContext>(k: K, v: ProjectContext[K]) {
     setForm((f) => ({ ...f, [k]: v }));
@@ -51,15 +55,13 @@ export default function Home() {
   async function analyze() {
     setLoading(true); setError(null);
     try {
-      const ctxRes = await api.buildContext(form);
+      const ctxRes = await api.buildContext(form, lang);
       const context = ctxRes.context;
-      const question =
-        `Which rules, obligations and next steps apply to my project ` +
-        `(${context.measures.join(", ") || "PV"}) at this location?`;
-      const [assessment, answer] = await Promise.all([api.assess(context), api.answer(question, context)]);
-      setResult({ context, clarifying: ctxRes.clarifying_questions, assessment, answer });
+      const question = t.analyzeQuestion(context.measures.join(", "));
+      const [assessment, answer] = await Promise.all([api.assess(context, lang), api.answer(question, context, lang)]);
+      setResult({ context, clarifying: ctxRes.clarifying_questions, assessment, answer, lang });
     } catch (e) {
-      setError(`Backend not reachable (${e}). Is the backend running on :8000?`);
+      setError(t.backendError(e));
     } finally {
       setLoading(false);
     }
@@ -72,25 +74,25 @@ export default function Home() {
 
   function exportOnePager() {
     if (!result) return;
-    sessionStorage.setItem("kipv_result", JSON.stringify(result));
+    sessionStorage.setItem("kipv_result", JSON.stringify({ ...result, lang }));
     window.open("/onepager", "_blank");
   }
 
   return (
     <div className="flex flex-1 flex-col">
-      <Header />
+      <Header lang={lang} setLang={setLang} />
       <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-5 p-4 lg:grid-cols-[380px_1fr]">
         {/* ---- Intake form ---- */}
         <div className="space-y-4">
-          <Card title="Capture project">
+          <Card title={t.form.captureProject}>
             <div className="space-y-3 text-sm">
-              <Field label="Address or postal code" hint="Determines the federal state (building law) and grid operator.">
-                <input className="inp" placeholder="e.g. 38106 Braunschweig"
+              <Field label={t.form.addressLabel} hint={t.form.addressHint}>
+                <input className="inp" placeholder={t.form.addressPlaceholder}
                   value={form.address ?? ""} onChange={(e) => set("address", e.target.value)} />
               </Field>
 
               <div>
-                <p className="mb-1 font-medium text-slate-600">Project</p>
+                <p className="mb-1 font-medium text-slate-600">{t.form.projectLabel}</p>
                 <div className="grid grid-cols-2 gap-2">
                   {MEASURES.map((m) => {
                     const on = form.measures.includes(m.key);
@@ -100,7 +102,7 @@ export default function Home() {
                           on ? "border-teal-400 bg-teal-50 text-teal-800" : "border-slate-200 bg-white text-slate-500"}`}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={`/icons/${m.icon}.png`} alt="" className="h-6 w-6 object-contain" />
-                        {m.label}
+                        {t.measures[m.key as keyof typeof t.measures]}
                       </button>
                     );
                   })}
@@ -108,51 +110,51 @@ export default function Home() {
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <Field label="Building type">
+                <Field label={t.form.buildingType}>
                   <select className="inp" value={form.building_type ?? ""} onChange={(e) => set("building_type", (e.target.value || null) as ProjectContext["building_type"])}>
                     <option value="">—</option>
-                    <option value="single_family">Single-family house</option>
-                    <option value="two_family">Two-family house</option>
-                    <option value="multi_family">Multi-family house</option>
+                    <option value="single_family">{t.form.buildingTypes.single_family}</option>
+                    <option value="two_family">{t.form.buildingTypes.two_family}</option>
+                    <option value="multi_family">{t.form.buildingTypes.multi_family}</option>
                   </select>
                 </Field>
-                <Field label="Consumption (kWh/yr)">
+                <Field label={t.form.consumption}>
                   <input className="inp" type="number" value={form.annual_consumption_kwh ?? ""} onChange={(e) => set("annual_consumption_kwh", num(e.target.value))} />
                 </Field>
-                <Field label="Roof area (m²)" hint="Alternatively, enter the planned kWp directly.">
+                <Field label={t.form.roofArea} hint={t.form.roofAreaHint}>
                   <input className="inp" type="number" value={form.roof_area_m2 ?? ""} onChange={(e) => set("roof_area_m2", num(e.target.value))} />
                 </Field>
-                <Field label="Planned PV (kWp)">
+                <Field label={t.form.plannedPv}>
                   <input className="inp" type="number" value={form.planned_pv_kwp ?? ""} onChange={(e) => set("planned_pv_kwp", num(e.target.value))} />
                 </Field>
-                <Field label="Orientation (° azimuth)" hint="180 = South, 90 = East, 270 = West.">
+                <Field label={t.form.orientation} hint={t.form.orientationHint}>
                   <input className="inp" type="number" value={form.roof_azimuth_deg ?? ""} onChange={(e) => set("roof_azimuth_deg", num(e.target.value))} />
                 </Field>
-                <Field label="Roof pitch (°)">
+                <Field label={t.form.roofPitch}>
                   <input className="inp" type="number" value={form.roof_tilt_deg ?? ""} onChange={(e) => set("roof_tilt_deg", num(e.target.value))} />
                 </Field>
                 {form.measures.includes("wallbox") && (
-                  <Field label="Wallbox (kW)" hint="Above 11 kW, approval from the grid operator is required.">
+                  <Field label={t.form.wallboxKw} hint={t.form.wallboxKwHint}>
                     <input className="inp" type="number" value={form.planned_wallbox_kw ?? ""} onChange={(e) => set("planned_wallbox_kw", num(e.target.value))} />
                   </Field>
                 )}
-                <Field label="Shading">
+                <Field label={t.form.shading}>
                   <select className="inp" value={form.shading ?? ""} onChange={(e) => set("shading", (e.target.value || null) as ProjectContext["shading"])}>
                     <option value="">—</option>
-                    <option value="none">none</option>
-                    <option value="low">low</option>
-                    <option value="medium">medium</option>
-                    <option value="high">high</option>
+                    <option value="none">{t.form.shadingOptions.none}</option>
+                    <option value="low">{t.form.shadingOptions.low}</option>
+                    <option value="medium">{t.form.shadingOptions.medium}</option>
+                    <option value="high">{t.form.shadingOptions.high}</option>
                   </select>
                 </Field>
               </div>
 
               <label className="flex items-center gap-2 text-xs text-slate-600">
                 <input type="checkbox" checked={form.existing_pv ?? false} onChange={(e) => set("existing_pv", e.target.checked)} />
-                Extend existing PV system
+                {t.form.extendExisting}
               </label>
               {form.existing_pv && (
-                <Field label="Commissioning of existing system" hint="Determines which remuneration/control rules apply.">
+                <Field label={t.form.commissioning} hint={t.form.commissioningHint}>
                   <input className="inp" type="date" value={form.existing_pv_commissioning ?? ""} onChange={(e) => set("existing_pv_commissioning", e.target.value || null)} />
                 </Field>
               )}
@@ -160,24 +162,23 @@ export default function Home() {
               <div className="flex gap-2 pt-1">
                 <button onClick={analyze} disabled={loading}
                   className="flex-1 rounded-lg bg-teal-600 py-2.5 font-semibold text-white hover:bg-teal-700 disabled:opacity-50">
-                  {loading ? "Analyzing…" : "Analyze"}
+                  {loading ? t.form.analyzing : t.form.analyze}
                 </button>
                 <button onClick={() => setForm(BRAUNSCHWEIG)} className="rounded-lg border border-slate-300 px-3 text-sm hover:bg-slate-50">
-                  Example
+                  {t.form.example}
                 </button>
               </div>
               {error && <p className="text-xs text-rose-600">{error}</p>}
             </div>
           </Card>
           <p className="px-1 text-[11px] leading-snug text-slate-400">
-            Prototype · Source-based guidance, <strong>not legally binding</strong>.
-            Not a complete professional plan. Data basis: Braunschweig / BS|Netz / Niedersachsen.
+            {t.form.disclaimerPre}<strong>{t.form.disclaimerStrong}</strong>{t.form.disclaimerPost}
           </p>
         </div>
 
         {/* ---- Results ---- */}
         <div className="space-y-4">
-          {!result && <EmptyState />}
+          {!result && <EmptyState lang={lang} />}
           {result && (
             <Results result={result} highlight={highlight} onChip={onChip} onExport={exportOnePager} />
           )}
@@ -187,34 +188,45 @@ export default function Home() {
   );
 }
 
-function Header() {
+function Header({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  const t = STR[lang];
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
         <div className="flex h-9 w-9 rotate-45 items-center justify-center rounded bg-teal-600" />
         <div>
-          <h1 className="text-lg font-bold leading-none text-slate-800">AI PV Assistant</h1>
-          <p className="text-xs text-slate-500">Source-based guidance for PV, battery storage, wallbox & heat pump</p>
+          <h1 className="text-lg font-bold leading-none text-slate-800">{t.header.title}</h1>
+          <p className="text-xs text-slate-500">{t.header.subtitle}</p>
         </div>
-        <span className="ml-auto rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
-          not legally binding
-        </span>
+        <div className="ml-auto flex items-center gap-3">
+          <div className="flex overflow-hidden rounded-lg border border-slate-200 text-xs font-semibold">
+            {(["de", "en"] as const).map((l) => (
+              <button key={l} onClick={() => setLang(l)}
+                className={`px-2.5 py-1 transition ${
+                  lang === l ? "bg-teal-600 text-white" : "bg-white text-slate-500 hover:bg-slate-50"}`}>
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
+            {t.header.notLegallyBinding}
+          </span>
+        </div>
       </div>
     </header>
   );
 }
 
-function EmptyState() {
+function EmptyState({ lang }: { lang: Lang }) {
+  const t = STR[lang].empty;
   return (
     <Card>
       <div className="flex flex-col items-center gap-3 py-12 text-center text-slate-400">
         <div className="text-4xl">☀️</div>
         <p className="max-w-md text-sm">
-          Capture your project on the left and click <strong>Analyze</strong>.
-          You will receive a source-based assessment with current rules,
-          an initial technical assessment and next steps.
+          {t.pre}<strong>{t.analyzeStrong}</strong>{t.post}
         </p>
-        <p className="text-xs">Tip: “Example” loads a single-family house in Braunschweig.</p>
+        <p className="text-xs">{t.tip}</p>
       </div>
     </Card>
   );
@@ -234,25 +246,26 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 function Results({ result, highlight, onChip, onExport }: {
   result: Result; highlight: string | null; onChip: (id: string) => void; onExport: () => void;
 }) {
-  const { context, clarifying, assessment, answer } = result;
+  const { context, clarifying, assessment, answer, lang } = result;
+  const t = STR[lang];
   const byStatus = (s: string) => answer.applicable_rules.filter((r) => r.status === s);
   return (
     <>
       {/* metrics */}
-      <Card title="Initial technical assessment" right={
+      <Card title={t.results.techAssessment} right={
         <button onClick={onExport} className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700">
-          PDF one-pager
+          {t.results.pdfOnePager}
         </button>}>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="sm:col-span-1"><ScoreGauge score={assessment.score} suitability={assessment.suitability} /></div>
-          <Metric label="Capacity" value={assessment.pv_kwp ? `${assessment.pv_kwp} kWp` : "—"} />
-          <Metric label="Annual yield (rough)" value={assessment.annual_yield_kwh ? `${assessment.annual_yield_kwh.toLocaleString("de-DE")} kWh` : "—"} hint="Initial orientation, not a yield forecast." />
-          <Metric label="Self-sufficiency (rough)" value={assessment.autarky_share != null ? `${Math.round(assessment.autarky_share * 100)} %` : "—"} hint="Share of consumption that is covered by self-generation in the calculation." />
+          <div className="sm:col-span-1"><ScoreGauge score={assessment.score} suitability={assessment.suitability} lang={lang} /></div>
+          <Metric label={t.results.metricCapacity} value={assessment.pv_kwp ? `${assessment.pv_kwp} kWp` : "—"} />
+          <Metric label={t.results.metricYield} value={assessment.annual_yield_kwh ? `${assessment.annual_yield_kwh.toLocaleString("de-DE")} kWh` : "—"} hint={t.results.metricYieldHint} />
+          <Metric label={t.results.metricAutarky} value={assessment.autarky_share != null ? `${Math.round(assessment.autarky_share * 100)} %` : "—"} hint={t.results.metricAutarkyHint} />
         </div>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
           <span>📍 {context.address || context.plz || "—"}</span>
           {context.state && <span>· {context.state}</span>}
-          {context.grid_operator && <span>· Grid operator: <strong className="text-slate-700">{context.grid_operator}</strong></span>}
+          {context.grid_operator && <span>· {t.results.gridOperator}: <strong className="text-slate-700">{context.grid_operator}</strong></span>}
         </div>
         {assessment.notes.length > 0 && (
           <ul className="mt-2 space-y-1 text-xs text-slate-500">{assessment.notes.map((n, i) => <li key={i}>• {n}</li>)}</ul>
@@ -261,7 +274,7 @@ function Results({ result, highlight, onChip, onExport }: {
 
       {/* clarifying questions */}
       {clarifying.length > 0 && (
-        <Card title="Follow-up questions for a more precise assessment">
+        <Card title={t.results.clarifyingTitle}>
           <ul className="space-y-2">
             {clarifying.map((q) => (
               <li key={q.field} className="rounded-lg bg-amber-50 p-2.5 text-sm">
@@ -274,25 +287,25 @@ function Results({ result, highlight, onChip, onExport }: {
       )}
 
       {/* answer */}
-      <Card title="Source-based assessment" right={answer.cached ? <span className="text-xs text-slate-400">from cache</span> : null}>
-        <AnswerView answer={answer.answer} citations={answer.citations} onChip={onChip} />
+      <Card title={t.results.answerTitle} right={answer.cached ? <span className="text-xs text-slate-400">{t.results.fromCache}</span> : null}>
+        <AnswerView answer={answer.answer} citations={answer.citations} onChip={onChip} lang={lang} />
         <p className="mt-3 border-t border-slate-100 pt-2 text-[11px] italic text-slate-400">{answer.disclaimer}</p>
       </Card>
 
       {/* rules checklist */}
-      <Card title="Rules at a glance">
+      <Card title={t.results.rulesGlance}>
         <div className="space-y-3">
           {(["valid", "announced", "expired"] as const).map((s) => {
             const items = byStatus(s);
             if (!items.length) return null;
             return (
               <div key={s}>
-                <div className="mb-1.5"><StatusBadge status={s} /></div>
+                <div className="mb-1.5"><StatusBadge status={s} lang={lang} /></div>
                 <ul className="space-y-1">
                   {items.map((r) => (
                     <li key={r.id} className="flex gap-2 text-sm text-slate-700">
                       <span className="text-teal-500">›</span>
-                      <button className="text-left hover:underline" onClick={() => onChip(r.id)}>{r.title}</button>
+                      <button className="text-left hover:underline" onClick={() => onChip(r.id)}>{localizeRule(r, lang).title}</button>
                     </li>
                   ))}
                 </ul>
@@ -303,29 +316,29 @@ function Results({ result, highlight, onChip, onExport }: {
       </Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="System overview (object-centered)"><HouseDiagram measures={context.measures} /></Card>
-        <Card title="Location"><MapView lat={context.lat} lon={context.lon} label={context.grid_operator ?? undefined} /></Card>
+        <Card title={t.results.systemOverview}><HouseDiagram measures={context.measures} lang={lang} /></Card>
+        <Card title={t.results.location}><MapView lat={context.lat} lon={context.lon} label={context.grid_operator ?? undefined} /></Card>
       </div>
 
-      <Card title="Sources & legal status">
-        <SourcePanel rules={answer.applicable_rules} highlight={highlight} />
+      <Card title={t.results.sources}>
+        <SourcePanel rules={answer.applicable_rules} highlight={highlight} lang={lang} />
       </Card>
 
-      <Card title="AI roof potential analysis (plausibility check)"><RoofVisionPanel /></Card>
+      <Card title={t.results.roofVision}><RoofVisionPanel lang={lang} /></Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="Next steps">
+        <Card title={t.results.nextSteps}>
           <ol className="list-inside list-decimal space-y-1 text-sm text-slate-700">
             {assessment.next_steps.map((s, i) => <li key={i}>{s}</li>)}
           </ol>
           {assessment.open_points.length > 0 && (
             <div className="mt-3 border-t border-slate-100 pt-2">
-              <p className="mb-1 text-xs font-semibold text-slate-500">Open points to clarify</p>
+              <p className="mb-1 text-xs font-semibold text-slate-500">{t.results.openPoints}</p>
               <ul className="space-y-1 text-sm text-slate-600">{assessment.open_points.map((p, i) => <li key={i}>• {p}</li>)}</ul>
             </div>
           )}
         </Card>
-        <Card title="Questions for the installer">
+        <Card title={t.results.installerQuestions}>
           <ul className="space-y-1.5 text-sm text-slate-700">
             {assessment.installer_questions.map((q, i) => <li key={i} className="flex gap-2"><span className="text-teal-500">?</span>{q}</li>)}
           </ul>

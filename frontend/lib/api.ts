@@ -6,6 +6,7 @@ import type {
   ProjectContext,
   RoofVisionResponse,
 } from "./types";
+import type { Lang } from "./i18n";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -20,10 +21,12 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 export const api = {
-  buildContext: (ctx: ProjectContext) => post<ContextResponse>("/context", ctx),
-  assess: (ctx: ProjectContext) => post<AssessmentResponse>("/assess", ctx),
-  answer: (question: string, context: ProjectContext) =>
-    post<AnswerResponse>("/answer", { question, context }),
+  buildContext: (ctx: ProjectContext, lang: Lang = "de") =>
+    post<ContextResponse>(`/context?lang=${lang}`, ctx),
+  assess: (ctx: ProjectContext, lang: Lang = "de") =>
+    post<AssessmentResponse>(`/assess?lang=${lang}`, ctx),
+  answer: (question: string, context: ProjectContext, lang: Lang = "de") =>
+    post<AnswerResponse>("/answer", { question, context, lang }),
   rules: async (): Promise<KBRule[]> => {
     const res = await fetch(`${BASE}/rules`);
     if (!res.ok) throw new Error(`/rules -> ${res.status}`);

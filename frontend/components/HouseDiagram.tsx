@@ -1,28 +1,31 @@
 "use client";
 import type { Topic } from "@/lib/types";
+import { STR, type Lang } from "@/lib/i18n";
 
-type Comp = { icon: string; label: string; activeFor: Topic[] | "core" };
+type IconKey = keyof typeof STR["en"]["houseDiagram"];
+type Comp = { icon: IconKey; activeFor: Topic[] | "core" };
 
 // Object-centered components (icons provided by Plankton PV).
 const COMPONENTS: Comp[] = [
-  { icon: "solararray", label: "PV modules", activeFor: ["pv"] },
-  { icon: "inverter", label: "Inverter", activeFor: ["pv"] },
-  { icon: "battery", label: "Battery", activeFor: ["battery"] },
-  { icon: "meterbox", label: "Meter cabinet", activeFor: "core" },
-  { icon: "surgeprotector", label: "Surge protection", activeFor: ["pv"] },
-  { icon: "grounding", label: "Grounding", activeFor: ["pv"] },
-  { icon: "wallbox", label: "Wallbox", activeFor: ["wallbox"] },
-  { icon: "heatpump", label: "Heat pump", activeFor: ["heatpump"] },
-  { icon: "router", label: "Smart Meter / Gateway", activeFor: "core" },
+  { icon: "solararray", activeFor: ["pv"] },
+  { icon: "inverter", activeFor: ["pv"] },
+  { icon: "battery", activeFor: ["battery"] },
+  { icon: "meterbox", activeFor: "core" },
+  { icon: "surgeprotector", activeFor: ["pv"] },
+  { icon: "grounding", activeFor: ["pv"] },
+  { icon: "wallbox", activeFor: ["wallbox"] },
+  { icon: "heatpump", activeFor: ["heatpump"] },
+  { icon: "router", activeFor: "core" },
 ];
 
-export function HouseDiagram({ measures }: { measures: Topic[] }) {
+export function HouseDiagram({ measures, lang = "de" }: { measures: Topic[]; lang?: Lang }) {
   const isActive = (c: Comp) =>
     c.activeFor === "core" ? measures.includes("pv") : c.activeFor.some((m) => measures.includes(m));
   return (
     <div className="grid grid-cols-3 gap-3 sm:grid-cols-3">
       {COMPONENTS.map((c) => {
         const active = isActive(c);
+        const label = STR[lang].houseDiagram[c.icon];
         return (
           <div
             key={c.icon}
@@ -31,8 +34,8 @@ export function HouseDiagram({ measures }: { measures: Topic[] }) {
             }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/icons/${c.icon}.png`} alt={c.label} className="h-12 w-12 object-contain" />
-            <span className="text-[11px] font-medium leading-tight text-slate-600">{c.label}</span>
+            <img src={`/icons/${c.icon}.png`} alt={label} className="h-12 w-12 object-contain" />
+            <span className="text-[11px] font-medium leading-tight text-slate-600">{label}</span>
           </div>
         );
       })}

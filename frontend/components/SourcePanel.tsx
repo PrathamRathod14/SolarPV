@@ -1,11 +1,14 @@
 "use client";
 import type { KBRule } from "@/lib/types";
 import { StatusBadge } from "./ui";
+import { STR, localizeRule, type Lang } from "@/lib/i18n";
 
-export function SourcePanel({ rules, highlight }: { rules: KBRule[]; highlight?: string | null }) {
+export function SourcePanel({ rules, highlight, lang = "de" }: { rules: KBRule[]; highlight?: string | null; lang?: Lang }) {
   return (
     <div className="space-y-2">
-      {rules.map((r) => (
+      {rules.map((r) => {
+        const loc = localizeRule(r, lang);
+        return (
         <div
           key={r.id}
           id={`src-${r.id}`}
@@ -14,8 +17,8 @@ export function SourcePanel({ rules, highlight }: { rules: KBRule[]; highlight?:
           }`}
         >
           <div className="mb-1 flex items-start justify-between gap-2">
-            <span className="text-sm font-medium text-slate-700">{r.title}</span>
-            <StatusBadge status={r.status} />
+            <span className="text-sm font-medium text-slate-700">{loc.title}</span>
+            <StatusBadge status={r.status} lang={lang} />
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
             {r.source.url ? (
@@ -25,15 +28,16 @@ export function SourcePanel({ rules, highlight }: { rules: KBRule[]; highlight?:
             ) : (
               <span className="font-medium">{r.source.name}</span>
             )}
-            {r.source.as_of && <span>· As of: {r.source.as_of}</span>}
+            {r.source.as_of && <span>· {STR[lang].source.asOf} {r.source.as_of}</span>}
             {r.source.legal_status && <span>· {r.source.legal_status}</span>}
             <span className="text-slate-300">· {r.id}</span>
           </div>
-          {r.uncertainties.length > 0 && (
-            <p className="mt-1 text-xs text-amber-700">⚠ {r.uncertainties.join(" ")}</p>
+          {loc.uncertainties.length > 0 && (
+            <p className="mt-1 text-xs text-amber-700">⚠ {loc.uncertainties.join(" ")}</p>
           )}
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

@@ -63,6 +63,7 @@ class ContextResponse(BaseModel):
 class AnswerRequest(BaseModel):
     question: str
     context: ProjectContext
+    lang: str = "en"
 
 
 # --- routes -----------------------------------------------------------------
@@ -84,7 +85,7 @@ def list_rules() -> list[KBRule]:
 
 
 @app.post("/context", response_model=ContextResponse)
-def build_context(ctx: ProjectContext) -> ContextResponse:
+def build_context(ctx: ProjectContext, lang: str = "en") -> ContextResponse:
     """Geocode + resolve grid operator/state, then list any still-needed clarifying questions."""
     if ctx.address or ctx.plz:
         loc = enrich_location(ctx.address, ctx.plz)
@@ -93,17 +94,17 @@ def build_context(ctx: ProjectContext) -> ContextResponse:
         ctx.plz = loc.get("plz") or ctx.plz
         ctx.state = loc.get("state") or ctx.state
         ctx.grid_operator = loc.get("grid_operator") or ctx.grid_operator
-    return ContextResponse(context=ctx, clarifying_questions=generate_clarifying_questions(ctx))
+    return ContextResponse(context=ctx, clarifying_questions=generate_clarifying_questions(ctx, lang))
 
 
 @app.post("/assess", response_model=AssessmentResponse)
-def assessment(ctx: ProjectContext) -> AssessmentResponse:
-    return assess(ctx)
+def assessment(ctx: ProjectContext, lang: str = "en") -> AssessmentResponse:
+    return assess(ctx, lang)
 
 
 @app.post("/answer", response_model=AnswerResponse)
 def answer(req: AnswerRequest) -> AnswerResponse:
-    return answer_question(req.question, req.context, rules())
+    return answer_question(req.question, req.context, rules(), req.lang)
 
 
 @app.post("/vision/roof", response_model=RoofVisionResponse)

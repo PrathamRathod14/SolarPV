@@ -25,6 +25,15 @@
   uncertainties:
     - "Rates fall by about 1% every six months; the actual commissioning date is decisive."
   review_needed: "Check the tariff rate for the planned commissioning date with the Bundesnetzagentur (Federal Network Agency)."
+  title_de: "EEG-Einspeisevergütung (Überschusseinspeisung), Inbetriebnahme Feb–Jul 2026"
+  statement_de: >-
+    Für neue PV-Anlagen mit Überschusseinspeisung (Teileinspeisung) gelten bei Inbetriebnahme
+    zwischen 01.02.2026 und 31.07.2026 feste Vergütungssätze: 7,78 ct/kWh bis 10 kWp,
+    6,73 ct/kWh für den Anteil 10–40 kWp und 5,50 ct/kWh für 40–100 kWp. Die Vergütung ist ab
+    Inbetriebnahme für 20 Jahre garantiert.
+  uncertainties_de:
+    - "Sätze sinken halbjährlich um ca. 1 %; maßgeblich ist das konkrete Inbetriebnahmedatum."
+  review_needed_de: "Vergütungssatz zum geplanten Inbetriebnahmedatum bei der Bundesnetzagentur prüfen."
   source:
     name: "Bundesnetzagentur – EEG support rates / degression (EEG 2023 §§ 48, 49)"
     url: "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/ErneuerbareEnergien/EEG_Foerderung/start.html"
@@ -56,6 +65,14 @@
   uncertainties:
     - "The choice of full vs. partial feed-in should be weighed economically; an annual switch is possible."
   review_needed: "Determine the self-consumption ratio in order to compare full vs. partial feed-in."
+  title_de: "EEG-Einspeisevergütung (Volleinspeisung), Inbetriebnahme Feb–Jul 2026"
+  statement_de: >-
+    Wer den gesamten Strom einspeist (Volleinspeisung), erhält bei Inbetriebnahme 01.02.–31.07.2026
+    höhere Sätze: 12,34 ct/kWh bis 10 kWp und 10,35 ct/kWh für 10–100 kWp. Die Volleinspeisung muss
+    vorab gewählt und dem Netzbetreiber gemeldet werden und lohnt sich v. a. bei geringem Eigenverbrauch.
+  uncertainties_de:
+    - "Wahl Voll-/Teileinspeisung ist wirtschaftlich abzuwägen; jährlicher Wechsel möglich."
+  review_needed_de: "Eigenverbrauchsquote ermitteln, um Voll- vs. Teileinspeisung zu vergleichen."
   source:
     name: "Bundesnetzagentur – EEG support rates / degression (EEG 2023 §§ 48, 49)"
     url: "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/ErneuerbareEnergien/EEG_Foerderung/start.html"
@@ -83,6 +100,14 @@
   uncertainties:
     - "The exact values are only published in final form by the Bundesnetzagentur shortly before the cut-off date."
   review_needed: "Wait for / check the final degression value for H2/2026."
+  title_de: "Angekündigte Absenkung der Einspeisevergütung ab August 2026"
+  statement_de: >-
+    Zum 01.08.2026 sinken die Vergütungssätze turnusmäßig weiter (Überschuss bis 10 kWp
+    voraussichtlich ca. 7,71 ct/kWh, Volleinspeisung ca. 12,23 ct/kWh). Eine Inbetriebnahme vor dem
+    Stichtag sichert noch die höheren Sätze für die volle 20-jährige Laufzeit.
+  uncertainties_de:
+    - "Exakte Werte werden von der Bundesnetzagentur erst kurz vor dem Stichtag final veröffentlicht."
+  review_needed_de: "Finalen Degressionswert für H2/2026 abwarten/prüfen."
   source:
     name: "Bundesnetzagentur – EEG degression (announcement H2/2026)"
     url: "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/ErneuerbareEnergien/EEG_Foerderung/start.html"
@@ -109,6 +134,14 @@
   uncertainties:
     - "The economic impact depends on the frequency of negative prices; self-consumption nullifies the rule."
   review_needed: null
+  title_de: "Keine Vergütung bei negativen Strompreisen (Solarspitzengesetz)"
+  statement_de: >-
+    Seit 25.02.2025 erhalten neue PV-Anlagen keine Einspeisevergütung für Strom, der in Zeiten
+    negativer Börsenstrompreise eingespeist wird. Die entgangenen Stunden werden gesammelt und durch
+    eine Verlängerung des Förderzeitraums nach den 20 Jahren ausgeglichen ("Guthabenkonto").
+  uncertainties_de:
+    - "Wirtschaftliche Auswirkung hängt von Häufigkeit negativer Preise ab; Eigenverbrauch entwertet die Regel."
+  review_needed_de: null
   source:
     name: "Solarspitzengesetz / EnWG amendment 2025 (Act amending the EnWG and others)"
     url: "https://www.gesetze-im-internet.de/eeg_2014/"
@@ -137,6 +170,14 @@
   uncertainties:
     - "Self-consumption/storage significantly reduces the yield lost to the 60% capping."
   review_needed: "Clarify smart meter installation with the metering point operator/grid operator to lift the cap."
+  title_de: "60 %-Einspeisebegrenzung ohne Smart Meter / Steuerung (Solarspitzengesetz)"
+  statement_de: >-
+    Neue PV-Anlagen dürfen so lange nur 60 % ihrer Nennleistung ins Netz einspeisen, bis ein
+    intelligentes Messsystem (Smart Meter) und die netzorientierte Steuerung installiert sind.
+    Mit Smart Meter und Steuerbarkeit entfällt die 60 %-Begrenzung.
+  uncertainties_de:
+    - "Eigenverbrauch/Speicher mindern den durch die 60 %-Kappung verlorenen Ertrag deutlich."
+  review_needed_de: "Smart-Meter-Einbau mit Messstellenbetreiber/Netzbetreiber klären, um Kappung aufzuheben."
   source:
     name: "Solarspitzengesetz / EnWG amendment 2025"
     url: "https://www.gesetze-im-internet.de/enwg_2005/"
@@ -163,6 +204,15 @@
   uncertainties:
     - "Older guides/press articles often still incorrectly present it as being in force."
   review_needed: null
+  title_de: "70 %-Wirkleistungsbegrenzung — abgeschafft (veraltet)"
+  statement_de: >-
+    Die frühere 70 %-Regel (Begrenzung der Einspeisung auf 70 % der Nennleistung für kleine Anlagen)
+    ist NICHT mehr anzuwenden. Sie wurde mit dem EEG 2023 abgeschafft — für ab 2023 in Betrieb
+    genommene Anlagen sofort, für Bestandsanlagen bis 7 kWp ebenfalls aufgehoben. Aktuell gilt
+    stattdessen die 60 %-Regel des Solarspitzengesetzes (siehe solarspitzen-60-prozent-cap-2025).
+  uncertainties_de:
+    - "Wird in älteren Ratgebern/Presseartikeln oft noch fälschlich als geltend dargestellt."
+  review_needed_de: null
   source:
     name: "EEG 2023 (removal of § 9 (2) EEG 2021, 70% rule)"
     url: "https://www.gesetze-im-internet.de/eeg_2014/"
@@ -188,6 +238,14 @@
     deadline_days: 30
   uncertainties: []
   review_needed: null
+  title_de: "Registrierung im Marktstammdatenregister (MaStR) — Pflicht binnen 1 Monat"
+  statement_de: >-
+    Jede netzgekoppelte PV-Anlage UND jeder Batteriespeicher müssen unabhängig von der Größe innerhalb
+    eines Monats nach Inbetriebnahme im Marktstammdatenregister (MaStR) der Bundesnetzagentur
+    registriert werden. Ohne fristgerechte Registrierung drohen Verlust der Einspeisevergütung und
+    Bußgelder (bis zu 50.000 €).
+  uncertainties_de: []
+  review_needed_de: null
   source:
     name: "Marktstammdatenregisterverordnung (MaStRV); Bundesnetzagentur MaStR"
     url: "https://www.marktstammdatenregister.de/"
@@ -214,6 +272,16 @@
     - "Political announcement / draft-bill stage; content, thresholds and timing open."
     - "Press articles on this are often speculative — do not confuse with applicable law."
   review_needed: "Re-check the state of legislation before making a planning decision."
+  title_de: "Angekündigt/diskutiert: Reform der Förderung für kleine PV (EEG-Reform 2027)"
+  statement_de: >-
+    Politisch angekündigt bzw. diskutiert wird, die feste Einspeisevergütung für neue kleine
+    PV-Anlagen (teils genannt: bis 25 kWp) zu reformieren oder durch markt-/systemorientierte Modelle
+    (z. B. Direktvermarktung, CfD) zu ersetzen. Dies ist noch NICHT geltendes Recht; bestehende Zusagen
+    für bereits in Betrieb genommene Anlagen sollen unberührt bleiben.
+  uncertainties_de:
+    - "Politische Ankündigung/Referentenentwurf-Stadium; Inhalt, Schwellen und Zeitpunkt offen."
+    - "Presseartikel hierzu sind oft spekulativ — nicht mit geltendem Recht verwechseln."
+  review_needed_de: "Gesetzgebungsstand vor Planungsentscheidung erneut prüfen."
   source:
     name: "Political announcement / draft bill (EEG reform 2027) — media coverage"
     url: "https://www.bmwk.de/"
@@ -240,6 +308,14 @@
   uncertainties:
     - "The exact thresholds and timeline of the gradual introduction still need to be specified."
   review_needed: "For systems ≥ 25 kWp, clarify the mandatory direct marketing and metering concept."
+  title_de: "Angekündigt: schrittweise Direktvermarktungspflicht ab 25 kW"
+  statement_de: >-
+    Im Zuge des Solarspitzengesetzes/der EnWG-Novelle ist vorgesehen, die Pflicht zur Direktvermarktung
+    (statt fester Einspeisevergütung) schrittweise ab 25 kW einzuführen. Für typische Einfamilienhaus-
+    Anlagen (meist < 25 kWp) ist dies in der Regel nicht relevant.
+  uncertainties_de:
+    - "Genaue Schwellen und Zeitplan der schrittweisen Einführung noch zu konkretisieren."
+  review_needed_de: "Für Anlagen ≥ 25 kWp Direktvermarktungspflicht und Messkonzept klären."
   source:
     name: "Solarspitzengesetz / EnWG amendment 2025"
     url: "https://www.gesetze-im-internet.de/enwg_2005/"

@@ -62,6 +62,28 @@ class KBRule(BaseModel):
     source: Source
     tags: list[str] = Field(default_factory=list)
 
+    # German translations (fields are English by default; _de fall back to English if missing)
+    title_de: Optional[str] = None
+    statement_de: Optional[str] = None
+    uncertainties_de: list[str] = Field(default_factory=list)
+    review_needed_de: Optional[str] = None
+
+    def localized(self, lang: str = "en") -> dict[str, Any]:
+        """Return {title, statement, uncertainties, review_needed} in the requested language."""
+        if (lang or "en").lower().startswith("de"):
+            return {
+                "title": self.title_de or self.title,
+                "statement": self.statement_de or self.statement,
+                "uncertainties": self.uncertainties_de or self.uncertainties,
+                "review_needed": self.review_needed_de or self.review_needed,
+            }
+        return {
+            "title": self.title,
+            "statement": self.statement,
+            "uncertainties": self.uncertainties,
+            "review_needed": self.review_needed,
+        }
+
 
 # --- project context (user input) ------------------------------------------
 class ProjectContext(BaseModel):

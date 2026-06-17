@@ -98,9 +98,10 @@ docs/      challenge/ (task), architecture.md (system diagrams), spec.md,
            sources.md (provenance log), demo-script.md, test-inputs.json (sample scenarios)
 ```
 
-See [`docs/architecture.md`](docs/architecture.md) for the system + request-flow diagrams, and
-[`docs/test-inputs.json`](docs/test-inputs.json) for ready-to-use test scenarios (demo case,
-small PV, north roof, existing-PV expansion, other region, and an out-of-scope check).
+See [`docs/architecture.md`](docs/architecture.md) for the system + request-flow diagrams,
+[`docs/test-inputs.json`](docs/test-inputs.json) for ready-to-use test scenarios, and
+[`docs/evaluation-guide.md`](docs/evaluation-guide.md) for a step-by-step guide to verify
+everything is correct (requirements, anti-hallucination, bilingual, fact-checking sources).
 
 ---
 

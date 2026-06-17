@@ -15,6 +15,15 @@ _OPERATORS = yaml.safe_load(_DATA.read_text(encoding="utf-8"))
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 
+# German Bundesland name (Nominatim) → code used in the knowledge base.
+STATE_NAME_TO_CODE = {
+    "Niedersachsen": "NI", "Bremen": "HB", "Hamburg": "HH", "Berlin": "BE",
+    "Nordrhein-Westfalen": "NW", "Baden-Württemberg": "BW", "Bayern": "BY",
+    "Hessen": "HE", "Rheinland-Pfalz": "RP", "Saarland": "SL", "Sachsen": "SN",
+    "Sachsen-Anhalt": "ST", "Thüringen": "TH", "Brandenburg": "BB",
+    "Mecklenburg-Vorpommern": "MV", "Schleswig-Holstein": "SH",
+}
+
 
 def resolve_plz(plz: str | None) -> dict:
     """Map a German postal code to {grid_operator, state, state_name, region} via prefix table."""
@@ -48,6 +57,8 @@ def geocode(address: str) -> dict | None:
             "lat": float(item["lat"]),
             "lon": float(item["lon"]),
             "plz": addr.get("postcode"),
+            "state": STATE_NAME_TO_CODE.get(addr.get("state", "")),
+            "city": addr.get("city") or addr.get("town") or addr.get("village"),
             "display_name": item.get("display_name"),
         }
     except Exception:
@@ -56,13 +67,22 @@ def geocode(address: str) -> dict | None:
 
 def enrich_location(address: str | None, plz: str | None = None) -> dict:
     """Combine geocoding + operator/state resolution into one dict for ProjectContext."""
-    out: dict = {"lat": None, "lon": None, "plz": plz, "display_name": None}
+    out: dict = {"lat": None, "lon": None, "plz": plz, "state": None, "display_name": None}
+    geo_state = None
+    geo_city = None
     if address:
         geo = geocode(address)
         if geo:
             out.update(geo)
             plz = geo.get("plz") or plz
+            geo_state = geo.get("state")
+            geo_city = geo.get("city")
     resolved = resolve_plz(plz)
     out.update(resolved)
     out["plz"] = plz
+    # prefer PLZ-resolved state/operator; fall back to geocoded Bundesland; Braunschweig → BS|Netz
+    if not out.get("state"):
+        out["state"] = geo_state
+    if (not out.get("grid_operator") or "bitte bestätigen" in str(out.get("grid_operator"))) and geo_city == "Braunschweig":
+        out["grid_operator"] = "BS|Netz"
     return out

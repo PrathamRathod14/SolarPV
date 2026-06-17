@@ -1,0 +1,9 @@
+{
+  "_comment": "Pre-baked answers so the live pitch never depends on a network call. Matched loosely by substring.",
+  "answers": [
+    {
+      "match": "pv und wallbox",
+      "answer": "**Kurzfazit für Ihr Einfamilienhaus in Braunschweig (Netzbetreiber BS|Netz):**\n\n- Eine dachparallele PV-Anlage ist in Niedersachsen verfahrensfrei – Sie brauchen also in der Regel **keine Baugenehmigung** [nbauo-pv-verfahrensfrei].\n- Die Anlage muss vor Inbetriebnahme bei **BS|Netz angemeldet** und nach VDE-AR-N 4105 angeschlossen werden [bsnetz-pv-anmeldung-vde4105] sowie innerhalb eines Monats im **Marktstammdatenregister** registriert werden [mastr-registrierung-pflicht].\n- Für die geplante **22-kW-Wallbox** reicht eine Anmeldung nicht: über 11 kW ist eine **Genehmigung von BS|Netz** erforderlich; alternativ auf 11 kW drosseln (nur anmeldepflichtig) [wallbox-anmeldung-genehmigung-schwelle]. Wallbox und Wärmepumpe fallen zudem unter **§ 14a EnWG** (netzorientierte Steuerung gegen reduziertes Netzentgelt) [enwg-14a-steuerbare-verbrauchseinrichtungen].\n- Ab 7 kWp ist ein **intelligentes Messsystem** vorzusehen; bis dahin gilt die 60-%-Einspeisebegrenzung [msbg-smartmeter-pflicht] [solarspitzen-60-prozent-cap-2025].\n\n**Offene Punkte:** konkrete Netzanschlusskapazität und gewünschtes Messkonzept. **Angekündigt:** zum August 2026 sinkt die Einspeisevergütung leicht [eeg-feedin-degression-2026h2]. **Veraltet:** die früher oft genannte 70-%-Regel gilt nicht mehr [eeg-70-prozent-regel-abgeschafft].\n\nDiese Auskunft ist quellenbasiert und nicht rechtsverbindlich."
+    }
+  ]
+}

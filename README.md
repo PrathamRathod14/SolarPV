@@ -84,6 +84,7 @@ an LLM key, the backend delivers deterministic template answers; on network erro
   - Text/answers + ingestion: `deepseek/deepseek-v4-flash`
   - Vision (roof analysis): `qwen/qwen3-vl-32b-instruct`
 - **Geodata:** Nominatim (geocoding) + postal-code→grid-operator table — **without a Google key**.
+- **Bilingual (DE/EN):** language toggle in the UI (default German); answers, rules, assessment, and the one-pager are all rendered in the selected language.
 
 ---
 

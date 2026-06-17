@@ -30,8 +30,10 @@ def _as_date(value: str | None) -> date | None:
 
 def _matches_categorical(rule: KBRule, ctx: ProjectContext) -> bool:
     a = rule.applies_if
-    # measure: require overlap when both sides specify
-    if a.measure and ctx.measures:
+    # measure: a measure-specific rule needs at least one overlapping selected measure.
+    # If the user selected no measures, measure-specific rules do not apply (→ enables a clean
+    # deterministic out-of-scope when the question has no project measures at all).
+    if a.measure:
         if not (set(a.measure) & set(ctx.measures)):
             return False
     if a.state and ctx.state:

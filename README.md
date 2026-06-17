@@ -94,8 +94,13 @@ an LLM key, the backend delivers deterministic template answers; on network erro
 backend/   FastAPI: app/knowledge (rules/*.yaml + loader), app/services
            (geo, retrieval, answer, assessment, vision, ingest, llm), tests/ (pytest)
 frontend/  Next.js dashboard + /onepager print page, components/, lib/
-docs/      challenge/ (task), spec.md, sources.md (provenance log), demo-script.md
+docs/      challenge/ (task), architecture.md (system diagrams), spec.md,
+           sources.md (provenance log), demo-script.md, test-inputs.json (sample scenarios)
 ```
+
+See [`docs/architecture.md`](docs/architecture.md) for the system + request-flow diagrams, and
+[`docs/test-inputs.json`](docs/test-inputs.json) for ready-to-use test scenarios (demo case,
+small PV, north roof, existing-PV expansion, other region, and an out-of-scope check).
 
 ---
 

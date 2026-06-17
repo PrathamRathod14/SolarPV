@@ -1,0 +1,9 @@
+Vereinfachte Regeln für Balkonkraftwerke (Stecker-Solargeräte) seit dem Solarpaket I (2024)
+
+Steckersolargeräte ("Balkonkraftwerke") wurden deutlich vereinfacht. Die Registrierung im
+Marktstammdatenregister ist auf wenige Angaben reduziert; eine separate Anmeldung beim Netzbetreiber
+ist nicht mehr erforderlich. Zulässig sind Module bis zu 2000 Watt installierter Leistung, der
+Wechselrichter darf bis zu 800 Voltampere (VA) ins Hausnetz einspeisen. Übergangsweise sind auch
+rückwärtsdrehende Zähler geduldet, bis der Messstellenbetreiber einen geeigneten Zähler tauscht.
+Ein Schuko-Stecker wird von der Normung geduldet. Mieter und Wohnungseigentümer haben einen
+grundsätzlichen Anspruch auf Zustimmung zur Installation.

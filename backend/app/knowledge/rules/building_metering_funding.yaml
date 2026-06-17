@@ -1,0 +1,109 @@
+# Baurecht (NBauO Niedersachsen), Messwesen (MsbG) und Förderung (KfW).
+
+- id: nbauo-pv-verfahrensfrei
+  topic: building_law
+  title: "NBauO: Dach-PV am Einfamilienhaus ist verfahrensfrei"
+  statement: >-
+    In Niedersachsen sind Solaranlagen in, an und auf Dach- und Außenwandflächen von Gebäuden (keine
+    Hochhäuser) verfahrensfrei (§ 60 i. V. m. Anhang NBauO, § 32a NBauO) — für eine dachparallele
+    PV-Anlage auf einem Einfamilienhaus ist also in der Regel KEINE Baugenehmigung erforderlich.
+  status: valid
+  valid_from: "2012-01-01"
+  applies_if:
+    measure: [pv]
+    state: ["NI"]
+    building_type: [single_family, two_family, multi_family]
+  value:
+    permit_required: false
+  uncertainties:
+    - "Ausnahmen: Denkmalschutz, Bauten im Außenbereich, besondere Gestaltungssatzungen der Kommune."
+  review_needed: "Bei Denkmalschutz/Erhaltungssatzung gesonderte Genehmigung der Kommune prüfen."
+  source:
+    name: "Niedersächsische Bauordnung (NBauO) § 32a / Anhang zu § 60"
+    url: "https://voris.wolterskluwer-online.de/browse/document/f056c189-2143-307d-9a85-eb5d10b7fa52"
+    type: law
+    legal_status: "geltende Fassung"
+    as_of: "2025-01-01"
+    retrieved: "2026-06-17"
+  tags: [nbauo, baurecht, verfahrensfrei, niedersachsen]
+
+- id: nbauo-pv-pflicht-neubau
+  topic: building_law
+  title: "NBauO § 32a: PV-Pflicht bei Neubau (Niedersachsen, seit 2025)"
+  statement: >-
+    Seit 01.01.2025 gilt in Niedersachsen eine PV-Pflicht: Bei Neubauten mit mindestens 50 m²
+    Dachfläche müssen mindestens 50 % der Dachfläche mit einer Photovoltaikanlage belegt werden;
+    schrittweise gilt dies auch bei bestimmten grundlegenden Dachsanierungen im Bestand.
+  status: valid
+  valid_from: "2025-01-01"
+  applies_if:
+    measure: [pv]
+    state: ["NI"]
+  value:
+    min_roof_area_m2: 50
+    min_coverage_percent: 50
+  uncertainties:
+    - "Übergangsfristen/Geltung für Bestandssanierung schrittweise; Ausnahmen (Wirtschaftlichkeit) möglich."
+  review_needed: "Prüfen, ob Neubau/Dachsanierung unter die Pflicht fällt (Stichtag, Dachfläche)."
+  source:
+    name: "Niedersächsische Bauordnung (NBauO) § 32a — PV-Pflicht"
+    url: "https://voris.wolterskluwer-online.de/browse/document/1392c414-4b74-30ac-8a3f-db5e5e70a370"
+    type: law
+    legal_status: "geltende Fassung"
+    as_of: "2025-01-01"
+    retrieved: "2026-06-17"
+  tags: [nbauo, pv-pflicht, neubau, niedersachsen]
+
+- id: msbg-smartmeter-pflicht
+  topic: metering
+  title: "MsbG: intelligentes Messsystem (Smart Meter) für PV > 7 kW"
+  statement: >-
+    Nach dem Messstellenbetriebsgesetz (MsbG) und dem Solarspitzengesetz ist für neue PV-Anlagen über
+    7 kW (sowie bei § 14a-Anlagen und hohem Stromverbrauch) ein intelligentes Messsystem mit
+    Steuerbarkeit vorzusehen. Erst damit entfällt die 60 %-Einspeisebegrenzung.
+  status: valid
+  valid_from: "2025-02-25"
+  applies_if:
+    measure: [pv]
+    capacity_kwp_min: 7
+  value:
+    smartmeter_threshold_kwp: 7
+  uncertainties:
+    - "Einbau erfolgt durch den (grundzuständigen) Messstellenbetreiber; Zeitpunkt kann variieren."
+  review_needed: "Smart-Meter-Einbau mit dem Messstellenbetreiber (oft BS|NETZ) terminieren."
+  source:
+    name: "Messstellenbetriebsgesetz (MsbG); Solarspitzengesetz 2025"
+    url: "https://www.gesetze-im-internet.de/messbg/"
+    type: law
+    legal_status: "geltende Fassung"
+    as_of: "2025-02-25"
+    retrieved: "2026-06-17"
+  tags: [msbg, smart-meter, messkonzept]
+
+- id: kfw-270-foerderkredit
+  topic: funding
+  title: "KfW 270 „Erneuerbare Energien – Standard“ (Förderkredit)"
+  statement: >-
+    Die KfW fördert PV-Anlagen, Batteriespeicher und Ladestationen über den Kredit 270 „Erneuerbare
+    Energien – Standard“ mit bis zu 100 % der Investitionskosten (auch Planung/Installation). Die
+    Beantragung läuft vor Vertragsabschluss über die eigene Hausbank; Laufzeiten 5–30 Jahre.
+  status: valid
+  valid_from: "2024-01-01"
+  applies_if:
+    measure: [pv, battery, wallbox]
+  value:
+    financing_percent: 100
+    term_years_min: 5
+    term_years_max: 30
+    interest_note: "effektiver Jahreszins bonitäts-/laufzeitabhängig (Stand 2026 grob ab ~3,8 %)"
+  uncertainties:
+    - "Zinssatz ist tagesaktuell/bonitätsabhängig; vor Kaufvertrag beantragen (Hausbankprinzip)."
+  review_needed: "Aktuelle Konditionen bei der Hausbank/KfW einholen; regionale Zuschüsse zusätzlich prüfen."
+  source:
+    name: "KfW – Programm 270 „Erneuerbare Energien – Standard“"
+    url: "https://www.kfw.de/inlandsfoerderung/Privatpersonen/Bestehende-Immobilie/F%C3%B6rderprodukte/Erneuerbare-Energien-Standard-(270)/"
+    type: funding
+    legal_status: "laufendes Programm"
+    as_of: "2026-05-01"
+    retrieved: "2026-06-17"
+  tags: [kfw, förderung, kredit]

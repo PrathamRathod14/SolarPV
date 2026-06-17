@@ -1,0 +1,86 @@
+# Netzanschluss & Netzbetreiber (inkl. BS|Netz Braunschweig) sowie §14a EnWG.
+
+- id: bsnetz-pv-anmeldung-vde4105
+  topic: grid
+  title: "BS|NETZ: PV-Anmeldung & Netzverträglichkeitsprüfung (Braunschweig)"
+  statement: >-
+    Im Netzgebiet Braunschweig ist BS|NETZ der Verteilnetzbetreiber. Jede PV-Anlage muss vor
+    Inbetriebnahme bei BS|NETZ angemeldet und nach VDE-AR-N 4105 durch einen eingetragenen
+    Elektrofachbetrieb angeschlossen werden; BS|NETZ führt eine Netzverträglichkeitsprüfung durch.
+    In der Regel übernimmt der Installateur Anmeldung und Fertigmeldung.
+  status: valid
+  valid_from: "2023-01-01"
+  applies_if:
+    measure: [pv]
+    grid_operator: ["BS|Netz"]
+  value:
+    standard: "VDE-AR-N 4105"
+  uncertainties:
+    - "Konkrete Formulare/Fristen bei BS|NETZ je nach Anlagengröße prüfen."
+  review_needed: "Anmeldeformular und ergänzende Hinweise zur TAB NS Nord 2023 von BS|NETZ verwenden."
+  source:
+    name: "BS|NETZ – Photovoltaikanlagen / TAB NS Nord 2023"
+    url: "https://www.bs-netz.de/privatkunden/bau-anschluss/photovoltaikanlagen/"
+    type: grid_operator
+    legal_status: "gültige Anschlussbedingungen"
+    as_of: "2024-03-01"
+    retrieved: "2026-06-17"
+  tags: [bsnetz, braunschweig, netzanschluss, vde-ar-n-4105]
+
+- id: enwg-14a-steuerbare-verbrauchseinrichtungen
+  topic: grid
+  title: "§ 14a EnWG: steuerbare Verbrauchseinrichtungen (> 4,2 kW)"
+  statement: >-
+    Seit 01.01.2024 fallen neue steuerbare Verbrauchseinrichtungen über 4,2 kW Bezugsleistung —
+    Wärmepumpen, nicht öffentliche Wallboxen, Klimageräte und Batteriespeicher — unter § 14a EnWG.
+    Der Netzbetreiber darf die Leistung im Bedarfsfall bis auf 4,2 kW reduzieren (netzorientierte
+    Steuerung); im Gegenzug gibt es dauerhaft ein reduziertes Netzentgelt. Die Anlage muss beim
+    Netzbetreiber angemeldet werden.
+  status: valid
+  valid_from: "2024-01-01"
+  applies_if:
+    measure: [wallbox, heatpump, battery]
+  value:
+    min_power_kw: 4.2
+    dimming_floor_kw: 4.2
+  uncertainties:
+    - "Wahl des Entgelt-Moduls (pauschale Reduzierung, prozentual oder Zeitvariabel) ist zu treffen."
+    - "Für separaten NT-Tarif kann ein eigener Zähler nötig sein."
+  review_needed: "Mit BS|NETZ Modulwahl (1/2/3) und Zählerkonzept klären."
+  source:
+    name: "§ 14a EnWG; BNetzA-Festlegungen BK6-22-300/301"
+    url: "https://www.gesetze-im-internet.de/enwg_2005/__14a.html"
+    type: law
+    legal_status: "geltende Fassung"
+    as_of: "2024-01-01"
+    retrieved: "2026-06-17"
+  tags: [paragraf-14a, steuerbar, netzentgelt]
+
+- id: wallbox-anmeldung-genehmigung-schwelle
+  topic: grid
+  title: "Wallbox: Anmeldung bis 11 kW, Genehmigung über 11 kW"
+  statement: >-
+    Eine private Wallbox bis 11 kW muss beim Netzbetreiber nur ANGEMELDET werden; er kann den
+    Anschluss nicht ablehnen. Eine Wallbox über 11 kW (z. B. 22 kW) ist zusätzlich
+    GENEHMIGUNGSPFLICHTIG — der Netzbetreiber muss vor Installation zustimmen. Rechtsgrundlage sind
+    die Niederspannungsanschlussverordnung (NAV) und VDE-AR-N 4100. Der Netzbetreiber antwortet i. d. R.
+    binnen zwei Monaten.
+  status: valid
+  valid_from: "2019-01-01"
+  applies_if:
+    measure: [wallbox]
+  value:
+    notify_max_kw: 11
+    approval_above_kw: 11
+    operator_response_months: 2
+  uncertainties:
+    - "Schwelle ist als Scheinleistung definiert (≈12 kVA); 11 kW liegt knapp darunter."
+  review_needed: "Bei 22-kW-Wunsch frühzeitig Genehmigung bei BS|NETZ beantragen oder auf 11 kW drosseln."
+  source:
+    name: "NAV § 19; VDE-AR-N 4100"
+    url: "https://www.gesetze-im-internet.de/nav/__19.html"
+    type: regulation
+    legal_status: "geltende Fassung"
+    as_of: "2026-01-01"
+    retrieved: "2026-06-17"
+  tags: [wallbox, anmeldung, genehmigung]

@@ -73,6 +73,10 @@ the cited rule texts) — a strong automated signal that the answer did not add 
 primary source. The system can only be as correct as its knowledge base, so confirm a sample of
 those facts against the primary sources. Faithful answer (A) + correct KB (B) = correct answer.
 
+> **Prefer to check answers entirely by hand?** See [`manual-answer-check.md`](manual-answer-check.md)
+> — a no-scripts, click-and-verify guide with a worked line-by-line audit of the demo answer and a
+> blank verification template.
+
 ---
 
 ## 2. Knowledge base is structured & source-cited (Challenge §1, §2)

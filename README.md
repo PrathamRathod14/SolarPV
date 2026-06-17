@@ -102,6 +102,8 @@ See [`docs/architecture.md`](docs/architecture.md) for the system + request-flow
 [`docs/test-inputs.json`](docs/test-inputs.json) for ready-to-use test scenarios, and
 [`docs/evaluation-guide.md`](docs/evaluation-guide.md) for a step-by-step guide to verify
 everything is correct (requirements, anti-hallucination, bilingual, fact-checking sources).
+To **check the answers by hand**, see [`docs/manual-answer-check.md`](docs/manual-answer-check.md)
+(no scripts — a worked line-by-line audit + a blank verification template).
 
 ---
 

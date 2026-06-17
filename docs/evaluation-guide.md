@@ -49,6 +49,32 @@ What the tests prove:
 
 ---
 
+## 1b. Answer-correctness harness — grade the answers (THE key check)
+
+This is how you evaluate whether the **answers themselves are correct**. Correctness has two layers:
+
+**A) Faithfulness / grounding (automated)** — the answer only cites rules that were surfaced (no
+fabricated citations), cites the rules it must, never cites rules it must not, surfaces the required
+facts, frames the 70%-rule as outdated, and handles out-of-scope. A **gold key** lives in
+`backend/eval/gold_answers.json`.
+
+```bash
+cd backend
+uv run python -m eval.eval_answers --no-llm     # deterministic baseline (reproducible) → all PASS
+uv run python -m eval.eval_answers              # grade the LIVE LLM answers
+uv run python -m eval.eval_answers --judge       # + LLM-as-judge: is every claim supported by its sources?
+uv run python -m eval.eval_answers --show-answers  # also print the full answers to read
+```
+Each case prints PASS/FAIL with per-check ticks and citation recall; the run exits non-zero if any
+case fails. `--judge` adds `judge.supported=true/false` (a second model checks every claim against
+the cited rule texts) — a strong automated signal that the answer did not add unsupported claims.
+
+**B) Fact correctness (human, §9 below)** — the harness prints the `gold_facts`, each tied to a
+primary source. The system can only be as correct as its knowledge base, so confirm a sample of
+those facts against the primary sources. Faithful answer (A) + correct KB (B) = correct answer.
+
+---
+
 ## 2. Knowledge base is structured & source-cited (Challenge §1, §2)
 
 ```bash

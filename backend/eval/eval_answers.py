@@ -60,11 +60,12 @@ def grade(case: dict) -> dict:
             "cited": sorted(cited), "surfaced": sorted(surfaced), "answer": ans, "case": case}
 
 
-def judge(case: dict, answer: str) -> dict:
-    """LLM-as-judge: is every factual claim supported by the cited rule statements?"""
+def judge(answer: str, source_ids: set[str]) -> dict:
+    """LLM-as-judge: is every factual claim supported by the SOURCE rules the answer drew from?
+    Source rules = all rules surfaced/retrieved for this answer (not only the inline-bracketed ones),
+    since that is the material the answer is grounded in."""
     from app.services.llm import LLMUnavailable, chat
-    cited = set(CITE_RE.findall(answer)) & ALL_IDS
-    rules_txt = "\n".join(f"[{r.id}] {r.statement}" for r in RULES if r.id in cited) or "(none)"
+    rules_txt = "\n".join(f"[{r.id}] {r.statement}" for r in RULES if r.id in source_ids) or "(none)"
     sys = ("You are a strict fact-checker. Given an ANSWER and the SOURCE RULES it cites, decide "
            "whether EVERY factual claim in the answer is supported by those rules. Do not use outside "
            "knowledge. Return JSON {\"supported\": bool, \"unsupported_claims\": [str]}.")
@@ -97,7 +98,7 @@ def main() -> int:
         if not ok:
             print(f"        cited={r['cited']}\n        surfaced={r['surfaced']}")
         if args.judge and not case["expect_out_of_scope"]:
-            j = judge(case, r["answer"])
+            j = judge(r["answer"], set(r["surfaced"]) | set(r["cited"]))
             sup = j.get("supported")
             print(f"        judge.supported={sup}" + (f"  issues={j.get('unsupported_claims')}" if sup is False else ""))
         if args.show_answers:

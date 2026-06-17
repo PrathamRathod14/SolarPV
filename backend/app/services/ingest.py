@@ -19,18 +19,18 @@ from pathlib import Path
 from app.services.llm import LLMUnavailable, chat
 
 SYSTEM = (
-    "Du bist ein Extraktor für eine strukturierte Wissensbasis zu deutschen Energieregeln. "
-    "Lies den Quelltext und extrahiere die enthaltenen, klar abgrenzbaren Einzelregeln als JSON. "
-    "Erfinde nichts. Wenn ein Wert/Status unsicher ist, setze status='unclear' und beschreibe die "
-    "Unsicherheit. Gib NUR JSON aus: {\"candidates\": [ {\"id\": str(kebab-case), \"topic\": "
+    "You are an extractor for a structured knowledge base on German energy regulations. "
+    "Read the source text and extract the distinct, clearly delimited individual rules it contains as JSON. "
+    "Do not invent anything. If a value/status is uncertain, set status='unclear' and describe the "
+    "uncertainty. Output in English, ONLY as JSON: {\"candidates\": [ {\"id\": str(kebab-case), \"topic\": "
     "\"pv|battery|wallbox|heatpump|grid|metering|funding|building_law\", \"title\": str, "
-    "\"statement\": str(laienverständlich), \"status\": \"valid|announced|expired|unclear\", "
+    "\"statement\": str(layperson-friendly), \"status\": \"valid|announced|expired|unclear\", "
     "\"valid_from\": str|null, \"uncertainties\": [str], \"review_needed\": str|null } ] }."
 )
 
 
 def ingest_text(text: str, topic_hint: str | None = None) -> list[dict]:
-    user = (f"TOPIC-HINWEIS: {topic_hint}\n\n" if topic_hint else "") + f"QUELLTEXT:\n{text[:8000]}"
+    user = (f"TOPIC HINT: {topic_hint}\n\n" if topic_hint else "") + f"SOURCE TEXT:\n{text[:8000]}"
     raw = chat(SYSTEM, user, json_mode=True, temperature=0.0)
     data = json.loads(raw)
     return data.get("candidates", [])
@@ -42,7 +42,7 @@ def _attach_source(candidates: list[dict], name: str, url: str | None, as_of: st
         c.setdefault("tags", [])
         c["source"] = {
             "name": name, "url": url, "type": stype,
-            "legal_status": "zu prüfen", "as_of": as_of, "retrieved": None,
+            "legal_status": "to verify", "as_of": as_of, "retrieved": None,
         }
         c["_needs_human_review"] = True
     return candidates
@@ -62,10 +62,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         candidates = ingest_text(text, args.topic)
     except (LLMUnavailable, json.JSONDecodeError) as exc:
-        print(f"Ingestion fehlgeschlagen: {exc}", file=sys.stderr)
+        print(f"Ingestion failed: {exc}", file=sys.stderr)
         return 1
     out = _attach_source(candidates, args.source_name, args.url, args.as_of, args.source_type)
-    print("# DRAFT-Regeln — bitte fachlich prüfen, bevor sie in rules/*.yaml übernommen werden\n")
+    print("# DRAFT rules — please review professionally before adding them to rules/*.yaml\n")
     import yaml
     print(yaml.safe_dump(out, allow_unicode=True, sort_keys=False))
     return 0

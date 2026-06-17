@@ -1,28 +1,28 @@
-# Design / Spec (Kurzfassung)
+# Design / Spec (short version)
 
-Vollständige Doku: siehe [`../README.md`](../README.md). Pitch: [`demo-script.md`](demo-script.md).
-Quellen: [`sources.md`](sources.md).
+Full documentation: see [`../README.md`](../README.md). Pitch: [`demo-script.md`](demo-script.md).
+Sources: [`sources.md`](sources.md).
 
-## Kernentscheidungen
-- **Strukturierte Wissensbasis statt Roh-RAG:** `KBRule` = Aussage + `applies_if` + Quelle +
-  Gültigkeits-Flag (`valid`/`announced`/`expired`/`unclear`). YAML in `backend/app/knowledge/rules/`.
-- **Deterministisches Retrieval:** `applies_if` wird gegen `ProjectContext` gematcht und in
-  `applicable` / `announced` / `outdated` partitioniert → nachvollziehbar, testbar (Req 3).
-- **LLM nur zum Formulieren:** Grounded Generation ausschließlich über die ausgewählten Regeln,
-  mit Zitaten; out-of-scope wird offen markiert (Anti-Halluzination). Fallback: deterministische
-  Template-Antwort + Demo-Cache.
-- **Vision = Plausibilisierung**, nie die maßgebliche kWp-Zahl (die kommt aus Dachfläche).
-- **Kostenbewusst:** OpenRouter mit DeepSeek (Text) / Qwen-VL (Vision).
-- **Keyless Geo:** Nominatim + PLZ→Netzbetreiber (BS|Netz), Leaflet/OpenStreetMap.
+## Core decisions
+- **Structured knowledge base instead of raw RAG:** `KBRule` = statement + `applies_if` + source +
+  validity flag (`valid`/`announced`/`expired`/`unclear`). YAML in `backend/app/knowledge/rules/`.
+- **Deterministic retrieval:** `applies_if` is matched against `ProjectContext` and partitioned into
+  `applicable` / `announced` / `outdated` → traceable, testable (Req 3).
+- **LLM only for phrasing:** grounded generation exclusively over the selected rules,
+  with citations; out-of-scope is openly flagged (anti-hallucination). Fallback: deterministic
+  template answer + demo cache.
+- **Vision = plausibility check**, never the authoritative kWp number (that comes from the roof area).
+- **Cost-aware:** OpenRouter with DeepSeek (text) / Qwen-VL (vision).
+- **Keyless geo:** Nominatim + postal-code→grid-operator (BS|Netz), Leaflet/OpenStreetMap.
 
-## Datenfluss
-`/context` (Geocoding + Netzbetreiber + Rückfragen) → `/assess` (Technik) + `/answer` (zitierte
-Einschätzung) → Dashboard → `/vision/roof` (optional) → PDF-Onepager (`/onepager`).
+## Data flow
+`/context` (geocoding + grid operator + follow-up questions) → `/assess` (technical) + `/answer` (cited
+assessment) → dashboard → `/vision/roof` (optional) → PDF one-pager (`/onepager`).
 
-## Komponenten-Verantwortlichkeiten (Backend)
-- `geo.py` – Adresse → lat/lon/PLZ/Bundesland/Netzbetreiber
-- `retrieval.py` – `applies_if`-Filter + Rückfragen-Generierung
-- `answer.py` – grounded, zitierte Antwort (+ Fallbacks)
-- `assessment.py` – reine, getestete Technik-Berechnung
-- `vision.py` – Dach-Schätzung mit Unsicherheiten
-- `ingest.py` – Rohtext → Regel-Entwürfe (Human-Review)
+## Component responsibilities (backend)
+- `geo.py` – address → lat/lon/postal code/federal state/grid operator
+- `retrieval.py` – `applies_if` filter + follow-up question generation
+- `answer.py` – grounded, cited answer (+ fallbacks)
+- `assessment.py` – pure, tested technical calculation
+- `vision.py` – roof estimate with uncertainties
+- `ingest.py` – raw text → rule drafts (human review)

@@ -25,7 +25,7 @@ export function SourcePanel({ rules, highlight }: { rules: KBRule[]; highlight?:
             ) : (
               <span className="font-medium">{r.source.name}</span>
             )}
-            {r.source.as_of && <span>· Stand: {r.source.as_of}</span>}
+            {r.source.as_of && <span>· As of: {r.source.as_of}</span>}
             {r.source.legal_status && <span>· {r.source.legal_status}</span>}
             <span className="text-slate-300">· {r.id}</span>
           </div>

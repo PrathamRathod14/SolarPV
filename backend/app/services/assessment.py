@@ -82,38 +82,38 @@ def assess(ctx: ProjectContext) -> AssessmentResponse:
     res.score = base_score if kwp else 0
     if ctx.shading in ("medium", "high"):
         res.score = max(0, res.score - (10 if ctx.shading == "medium" else 25))
-        res.notes.append("Verschattung gemeldet — Ertrag kann deutlich sinken; Verschattungsanalyse empfohlen.")
+        res.notes.append("Shading reported — yield may drop significantly; a shading analysis is recommended.")
 
     # notes
     if kwp:
-        res.notes.append(f"Geschätzte Leistung ~{kwp} kWp, grober Jahresertrag ~{res.annual_yield_kwh} kWh "
-                         f"(spez. Ertrag {yf} kWh/kWp). Werte sind eine erste Orientierung, keine Prognose.")
+        res.notes.append(f"Estimated capacity ~{kwp} kWp, rough annual yield ~{res.annual_yield_kwh} kWh "
+                         f"(specific yield {yf} kWh/kWp). These values are an initial orientation, not a forecast.")
     if ctx.roof_azimuth_deg is not None and not (135 <= ctx.roof_azimuth_deg <= 225):
-        res.notes.append("Dach nicht süd-orientiert — Ost/West kann dennoch sinnvoll sein (gleichmäßigere Erzeugung).")
+        res.notes.append("Roof is not south-facing — east/west can still be worthwhile (more even generation).")
 
     # open points
     res.open_points = [
-        "Konkrete Netzanschlusskapazität am Hausanschluss",
-        "Gewünschtes Messkonzept (Eigenverbrauch, § 14a-Zähler)",
-        "Statik / Dachzustand für die Modulmontage",
+        "Actual grid connection capacity at the house connection",
+        "Desired metering concept (self-consumption, §14a EnWG meter)",
+        "Structural load / roof condition for module mounting",
     ]
     if "wallbox" in ctx.measures and (ctx.planned_wallbox_kw or 0) > 11:
-        res.open_points.append("Genehmigung der >11-kW-Wallbox beim Netzbetreiber")
+        res.open_points.append("Approval of the >11 kW Wallbox from the grid operator")
 
     # next steps (prioritized)
     res.next_steps = [
-        "Dachfläche, Ausrichtung und Verschattung vor Ort prüfen lassen",
-        "2–3 Angebote von Fachbetrieben einholen und vergleichen",
-        "Netzanmeldung und Messkonzept mit dem Netzbetreiber klären",
-        "Förderung (z. B. KfW 270) vor Auftragsvergabe beantragen",
+        "Have the roof area, orientation and shading inspected on site",
+        "Obtain and compare 2-3 quotes from specialist companies",
+        "Clarify grid registration and metering concept with the grid operator",
+        "Apply for funding (e.g. KfW 270) before placing the order",
     ]
 
     # questions to ask the installer (user-centric, requested in the challenge)
     res.installer_questions = [
-        "Welche kWp passen realistisch auf mein Dach (nach Statik, Abständen, Verschattung)?",
-        "Empfehlen Sie Teil- oder Volleinspeisung für mein Verbrauchsprofil?",
-        "Welcher Speicher ist für meinen Verbrauch wirtschaftlich sinnvoll?",
-        "Übernehmen Sie Netzanmeldung, MaStR-Registrierung und Inbetriebnahmeprotokoll?",
-        "Wie setzen Sie die § 14a-Steuerung (Wallbox/Wärmepumpe) und das Messkonzept um?",
+        "How many kWp realistically fit on my roof (after structural load, clearances, shading)?",
+        "Do you recommend partial or full feed-in for my consumption profile?",
+        "Which battery storage is economically sensible for my consumption?",
+        "Do you handle grid registration, MaStR registration and the commissioning report?",
+        "How do you implement the §14a EnWG control (wallbox/heat pump) and the metering concept?",
     ]
     return res

@@ -14,7 +14,7 @@ function renderInline(text: string, citIds: Set<string>, onChip: (id: string) =>
     if (m[1]) {
       const id = m[1];
       out.push(
-        <button key={k++} className="rule-chip" title={citIds.has(id) ? `Quelle: ${id}` : id}
+        <button key={k++} className="rule-chip" title={citIds.has(id) ? `Source: ${id}` : id}
           onClick={() => onChip(id)}>§ {id}</button>
       );
     } else if (m[2]) {

@@ -36,9 +36,9 @@ def test_out_of_scope_question_is_not_hallucinated():
     # the key guarantee: when nothing is surfaced, it is flagged out_of_scope, not invented
     if not res.applicable_rules:
         assert res.out_of_scope
-        assert "Fachbetrieb" in res.answer
+        assert "installer" in res.answer
 
 
 def test_answer_always_carries_disclaimer():
     res = answer_question("PV?", _ctx(), RULES)
-    assert "nicht rechtsverbindlich" in res.disclaimer
+    assert "not legally binding" in res.disclaimer

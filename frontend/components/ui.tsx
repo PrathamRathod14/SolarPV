@@ -3,10 +3,10 @@ import { ReactNode, useState } from "react";
 import type { Status } from "@/lib/types";
 
 export const STATUS_META: Record<Status, { label: string; cls: string; dot: string }> = {
-  valid: { label: "Gilt aktuell", cls: "bg-emerald-50 text-emerald-700 border-emerald-200", dot: "bg-emerald-500" },
-  announced: { label: "Angekündigt", cls: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" },
-  expired: { label: "Veraltet", cls: "bg-rose-50 text-rose-700 border-rose-200", dot: "bg-rose-500" },
-  unclear: { label: "Unklar", cls: "bg-slate-100 text-slate-600 border-slate-200", dot: "bg-slate-400" },
+  valid: { label: "Currently valid", cls: "bg-emerald-50 text-emerald-700 border-emerald-200", dot: "bg-emerald-500" },
+  announced: { label: "Announced", cls: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" },
+  expired: { label: "Outdated", cls: "bg-rose-50 text-rose-700 border-rose-200", dot: "bg-rose-500" },
+  unclear: { label: "Unclear", cls: "bg-slate-100 text-slate-600 border-slate-200", dot: "bg-slate-400" },
 };
 
 export function StatusBadge({ status }: { status: Status }) {
@@ -44,7 +44,7 @@ export function Tooltip({ children, text }: { children?: ReactNode; text: string
         onMouseLeave={() => setOpen(false)}
         onClick={() => setOpen((v) => !v)}
         className="ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-200 text-[10px] font-bold text-slate-600"
-        aria-label="Erklärung"
+        aria-label="Explanation"
       >
         ?
       </button>
@@ -60,7 +60,7 @@ export function Tooltip({ children, text }: { children?: ReactNode; text: string
 export function ScoreGauge({ score, suitability }: { score: number; suitability: string }) {
   const color = score >= 80 ? "text-emerald-600" : score >= 60 ? "text-amber-500" : "text-rose-500";
   const ring = score >= 80 ? "stroke-emerald-500" : score >= 60 ? "stroke-amber-400" : "stroke-rose-400";
-  const label = { good: "gut geeignet", moderate: "bedingt geeignet", limited: "eingeschränkt", unknown: "unbekannt" }[suitability] || suitability;
+  const label = { good: "well suited", moderate: "moderately suited", limited: "limited", unknown: "unknown" }[suitability] || suitability;
   const c = 2 * Math.PI * 36;
   return (
     <div className="flex items-center gap-4">
@@ -71,7 +71,7 @@ export function ScoreGauge({ score, suitability }: { score: number; suitability:
       </svg>
       <div>
         <div className={`text-2xl font-bold ${color}`}>{score}<span className="text-sm text-slate-400">/100</span></div>
-        <div className="text-xs text-slate-500">PV-Eignung: {label}</div>
+        <div className="text-xs text-slate-500">PV suitability: {label}</div>
       </div>
     </div>
   );

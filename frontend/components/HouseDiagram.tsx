@@ -5,14 +5,14 @@ type Comp = { icon: string; label: string; activeFor: Topic[] | "core" };
 
 // Object-centered components (icons provided by Plankton PV).
 const COMPONENTS: Comp[] = [
-  { icon: "solararray", label: "PV-Module", activeFor: ["pv"] },
-  { icon: "inverter", label: "Wechselrichter", activeFor: ["pv"] },
-  { icon: "battery", label: "Speicher", activeFor: ["battery"] },
-  { icon: "meterbox", label: "Zählerschrank", activeFor: "core" },
-  { icon: "surgeprotector", label: "Überspannungsschutz", activeFor: ["pv"] },
-  { icon: "grounding", label: "Erdung", activeFor: ["pv"] },
+  { icon: "solararray", label: "PV modules", activeFor: ["pv"] },
+  { icon: "inverter", label: "Inverter", activeFor: ["pv"] },
+  { icon: "battery", label: "Battery", activeFor: ["battery"] },
+  { icon: "meterbox", label: "Meter cabinet", activeFor: "core" },
+  { icon: "surgeprotector", label: "Surge protection", activeFor: ["pv"] },
+  { icon: "grounding", label: "Grounding", activeFor: ["pv"] },
   { icon: "wallbox", label: "Wallbox", activeFor: ["wallbox"] },
-  { icon: "heatpump", label: "Wärmepumpe", activeFor: ["heatpump"] },
+  { icon: "heatpump", label: "Heat pump", activeFor: ["heatpump"] },
   { icon: "router", label: "Smart Meter / Gateway", activeFor: "core" },
 ];
 

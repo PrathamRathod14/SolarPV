@@ -26,7 +26,7 @@ class Source(BaseModel):
     name: str
     url: Optional[str] = None
     type: SourceType = "faq"
-    legal_status: Optional[str] = None  # e.g. "geltende Fassung", "Referentenentwurf"
+    legal_status: Optional[str] = None  # e.g. "current version", "ministerial draft"
     as_of: Optional[str] = None         # the date the content reflects
     retrieved: Optional[str] = None     # when we last checked the source
 
@@ -122,8 +122,8 @@ class AnswerResponse(BaseModel):
     out_of_scope: bool = False
     cached: bool = False
     disclaimer: str = (
-        "Diese Auskunft ist eine quellenbasierte Orientierung und nicht rechtsverbindlich. "
-        "Maßgeblich sind die jeweils geltenden Originalquellen und die Prüfung durch einen Fachbetrieb."
+        "This information is a source-based orientation and is not legally binding. "
+        "The relevant original sources and a review by a specialist company are authoritative."
     )
 
 

@@ -18,50 +18,50 @@ from app.services.retrieval import generate_clarifying_questions, retrieve
 _CACHE_PATH = Path(__file__).resolve().parent.parent / "demo" / "cached_answers.json"
 
 SYSTEM_PROMPT = (
-    "Du bist ein quellenbasierter Assistent für dezentrale Energieprojekte (PV, Speicher, Wallbox, "
-    "Wärmepumpe) in Deutschland. Du beantwortest die Frage AUSSCHLIESSLICH auf Basis der unten "
-    "bereitgestellten Regeln (REGELN). Erfinde keine Fakten und nutze KEIN externes Wissen. "
-    "Wenn die Regeln die Frage nicht abdecken, sage das klar und empfehle die Prüfung durch einen "
-    "Fachbetrieb (setze out_of_scope=true). Zitiere jede zentrale Aussage mit der Regel-ID in eckigen "
-    "Klammern, z. B. [eeg-feedin-teileinspeisung-2026h1]. Unterscheide klar zwischen aktuell geltenden, "
-    "angekündigten und veralteten Regeln. Schreibe verständlich auf Deutsch, auch für Laien. "
-    "Antworte als JSON: {\"answer\": str, \"used_rule_ids\": [str], \"out_of_scope\": bool}."
+    "You are a source-based assistant for decentralized energy projects (PV, battery storage, wallbox, "
+    "heat pump) in Germany. You answer the question EXCLUSIVELY based on the rules (RULES) provided "
+    "below. Do not invent facts and do NOT use any external knowledge. "
+    "If the rules do not cover the question, say so clearly and recommend a review by a specialist "
+    "company (set out_of_scope=true). Cite every key statement with the rule ID in square brackets, "
+    "e.g. [eeg-feedin-teileinspeisung-2026h1]. Clearly distinguish between currently valid, announced "
+    "and outdated rules. Write clearly in English, understandable for laypeople too. "
+    "Answer as JSON: {\"answer\": str, \"used_rule_ids\": [str], \"out_of_scope\": bool}."
 )
 
 
 def _summarize_context(ctx: ProjectContext) -> str:
     bits = []
     if ctx.address or ctx.plz:
-        bits.append(f"Standort: {ctx.address or ''} {ctx.plz or ''}".strip())
+        bits.append(f"Location: {ctx.address or ''} {ctx.plz or ''}".strip())
     if ctx.state:
-        bits.append(f"Bundesland: {ctx.state}")
+        bits.append(f"State: {ctx.state}")
     if ctx.grid_operator:
-        bits.append(f"Netzbetreiber: {ctx.grid_operator}")
+        bits.append(f"Grid operator: {ctx.grid_operator}")
     if ctx.building_type:
-        bits.append(f"Gebäude: {ctx.building_type}")
+        bits.append(f"Building: {ctx.building_type}")
     if ctx.planned_pv_kwp:
-        bits.append(f"geplante PV: {ctx.planned_pv_kwp} kWp")
+        bits.append(f"planned PV: {ctx.planned_pv_kwp} kWp")
     if ctx.planned_wallbox_kw:
-        bits.append(f"geplante Wallbox: {ctx.planned_wallbox_kw} kW")
+        bits.append(f"planned wallbox: {ctx.planned_wallbox_kw} kW")
     if ctx.planned_heatpump:
-        bits.append("Wärmepumpe geplant")
+        bits.append("heat pump planned")
     if ctx.annual_consumption_kwh:
-        bits.append(f"Verbrauch: {ctx.annual_consumption_kwh} kWh/a")
+        bits.append(f"Consumption: {ctx.annual_consumption_kwh} kWh/yr")
     if ctx.existing_pv:
-        bits.append(f"Bestand-PV vorhanden (IBN {ctx.existing_pv_commissioning or 'unbekannt'})")
-    return "; ".join(bits) or "keine Angaben"
+        bits.append(f"Existing PV present (commissioned {ctx.existing_pv_commissioning or 'unknown'})")
+    return "; ".join(bits) or "no details provided"
 
 
 def _serialize_rules(buckets: dict[str, list[KBRule]]) -> str:
-    label = {"applicable": "AKTUELL GELTEND", "announced": "ANGEKÜNDIGT", "outdated": "VERALTET"}
+    label = {"applicable": "CURRENTLY VALID", "announced": "ANNOUNCED", "outdated": "OUTDATED"}
     lines: list[str] = []
     for key in ("applicable", "announced", "outdated"):
         for r in buckets[key]:
             lines.append(
                 f"[{r.id}] ({label[key]}) {r.title}\n  {r.statement}\n"
-                f"  Quelle: {r.source.name} (Stand {r.source.as_of}); Status: {r.status}"
+                f"  Source: {r.source.name} (as of {r.source.as_of}); Status: {r.status}"
             )
-    return "\n".join(lines) if lines else "(keine passenden Regeln gefunden)"
+    return "\n".join(lines) if lines else "(no matching rules found)"
 
 
 def _all_surfaced(buckets: dict[str, list[KBRule]]) -> list[KBRule]:
@@ -79,20 +79,20 @@ def _citations(rules: list[KBRule]) -> list[Citation]:
 def _template_answer(question: str, ctx: ProjectContext, buckets: dict[str, list[KBRule]]) -> str:
     out: list[str] = []
     if buckets["applicable"]:
-        out.append("**Aktuell geltend für Ihr Projekt:**")
+        out.append("**Currently valid for your project:**")
         for r in buckets["applicable"]:
             out.append(f"- {r.statement} [{r.id}]")
     if buckets["announced"]:
-        out.append("\n**Angekündigt / in Vorbereitung (noch nicht maßgeblich):**")
+        out.append("\n**Announced / in preparation (not yet authoritative):**")
         for r in buckets["announced"]:
             out.append(f"- {r.statement} [{r.id}]")
     if buckets["outdated"]:
-        out.append("\n**Veraltet (häufiges Missverständnis):**")
+        out.append("\n**Outdated (common misconception):**")
         for r in buckets["outdated"]:
             out.append(f"- {r.statement} [{r.id}]")
     if not any(buckets.values()):
-        return ("Zu dieser Frage liegen in der Wissensbasis keine passenden Regeln vor. "
-                "Bitte lassen Sie den Punkt von einem Fachbetrieb prüfen.")
+        return ("The knowledge base contains no matching rules for this question. "
+                "Please have this point reviewed by a qualified installer.")
     return "\n".join(out)
 
 

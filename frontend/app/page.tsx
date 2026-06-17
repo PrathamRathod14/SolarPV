@@ -12,10 +12,10 @@ import { SourcePanel } from "@/components/SourcePanel";
 import { RoofVisionPanel } from "@/components/RoofVisionPanel";
 
 const MEASURES: { key: Topic; label: string; icon: string }[] = [
-  { key: "pv", label: "PV-Anlage", icon: "solararray" },
-  { key: "battery", label: "Speicher", icon: "battery" },
+  { key: "pv", label: "PV system", icon: "solararray" },
+  { key: "battery", label: "Battery storage", icon: "battery" },
   { key: "wallbox", label: "Wallbox", icon: "wallbox" },
-  { key: "heatpump", label: "Wärmepumpe", icon: "heatpump" },
+  { key: "heatpump", label: "Heat pump", icon: "heatpump" },
 ];
 
 const BRAUNSCHWEIG: ProjectContext = {
@@ -54,12 +54,12 @@ export default function Home() {
       const ctxRes = await api.buildContext(form);
       const context = ctxRes.context;
       const question =
-        `Welche Regeln, Pflichten und nächsten Schritte gelten für mein Vorhaben ` +
-        `(${context.measures.join(", ") || "PV"}) an diesem Standort?`;
+        `Which rules, obligations and next steps apply to my project ` +
+        `(${context.measures.join(", ") || "PV"}) at this location?`;
       const [assessment, answer] = await Promise.all([api.assess(context), api.answer(question, context)]);
       setResult({ context, clarifying: ctxRes.clarifying_questions, assessment, answer });
     } catch (e) {
-      setError(`Backend nicht erreichbar (${e}). Läuft das Backend auf :8000?`);
+      setError(`Backend not reachable (${e}). Is the backend running on :8000?`);
     } finally {
       setLoading(false);
     }
@@ -82,15 +82,15 @@ export default function Home() {
       <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-5 p-4 lg:grid-cols-[380px_1fr]">
         {/* ---- Intake form ---- */}
         <div className="space-y-4">
-          <Card title="Projekt erfassen">
+          <Card title="Capture project">
             <div className="space-y-3 text-sm">
-              <Field label="Adresse oder PLZ" hint="Bestimmt Bundesland (Baurecht) und Netzbetreiber.">
-                <input className="inp" placeholder="z. B. 38106 Braunschweig"
+              <Field label="Address or postal code" hint="Determines the federal state (building law) and grid operator.">
+                <input className="inp" placeholder="e.g. 38106 Braunschweig"
                   value={form.address ?? ""} onChange={(e) => set("address", e.target.value)} />
               </Field>
 
               <div>
-                <p className="mb-1 font-medium text-slate-600">Vorhaben</p>
+                <p className="mb-1 font-medium text-slate-600">Project</p>
                 <div className="grid grid-cols-2 gap-2">
                   {MEASURES.map((m) => {
                     const on = form.measures.includes(m.key);
@@ -108,51 +108,51 @@ export default function Home() {
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <Field label="Gebäudetyp">
+                <Field label="Building type">
                   <select className="inp" value={form.building_type ?? ""} onChange={(e) => set("building_type", (e.target.value || null) as ProjectContext["building_type"])}>
                     <option value="">—</option>
-                    <option value="single_family">Einfamilienhaus</option>
-                    <option value="two_family">Zweifamilienhaus</option>
-                    <option value="multi_family">Mehrfamilienhaus</option>
+                    <option value="single_family">Single-family house</option>
+                    <option value="two_family">Two-family house</option>
+                    <option value="multi_family">Multi-family house</option>
                   </select>
                 </Field>
-                <Field label="Verbrauch (kWh/a)">
+                <Field label="Consumption (kWh/yr)">
                   <input className="inp" type="number" value={form.annual_consumption_kwh ?? ""} onChange={(e) => set("annual_consumption_kwh", num(e.target.value))} />
                 </Field>
-                <Field label="Dachfläche (m²)" hint="Alternativ direkt die geplante kWp angeben.">
+                <Field label="Roof area (m²)" hint="Alternatively, enter the planned kWp directly.">
                   <input className="inp" type="number" value={form.roof_area_m2 ?? ""} onChange={(e) => set("roof_area_m2", num(e.target.value))} />
                 </Field>
-                <Field label="geplante PV (kWp)">
+                <Field label="Planned PV (kWp)">
                   <input className="inp" type="number" value={form.planned_pv_kwp ?? ""} onChange={(e) => set("planned_pv_kwp", num(e.target.value))} />
                 </Field>
-                <Field label="Ausrichtung (° Azimut)" hint="180 = Süd, 90 = Ost, 270 = West.">
+                <Field label="Orientation (° azimuth)" hint="180 = South, 90 = East, 270 = West.">
                   <input className="inp" type="number" value={form.roof_azimuth_deg ?? ""} onChange={(e) => set("roof_azimuth_deg", num(e.target.value))} />
                 </Field>
-                <Field label="Dachneigung (°)">
+                <Field label="Roof pitch (°)">
                   <input className="inp" type="number" value={form.roof_tilt_deg ?? ""} onChange={(e) => set("roof_tilt_deg", num(e.target.value))} />
                 </Field>
                 {form.measures.includes("wallbox") && (
-                  <Field label="Wallbox (kW)" hint="Über 11 kW ist eine Genehmigung des Netzbetreibers nötig.">
+                  <Field label="Wallbox (kW)" hint="Above 11 kW, approval from the grid operator is required.">
                     <input className="inp" type="number" value={form.planned_wallbox_kw ?? ""} onChange={(e) => set("planned_wallbox_kw", num(e.target.value))} />
                   </Field>
                 )}
-                <Field label="Verschattung">
+                <Field label="Shading">
                   <select className="inp" value={form.shading ?? ""} onChange={(e) => set("shading", (e.target.value || null) as ProjectContext["shading"])}>
                     <option value="">—</option>
-                    <option value="none">keine</option>
-                    <option value="low">gering</option>
-                    <option value="medium">mittel</option>
-                    <option value="high">hoch</option>
+                    <option value="none">none</option>
+                    <option value="low">low</option>
+                    <option value="medium">medium</option>
+                    <option value="high">high</option>
                   </select>
                 </Field>
               </div>
 
               <label className="flex items-center gap-2 text-xs text-slate-600">
                 <input type="checkbox" checked={form.existing_pv ?? false} onChange={(e) => set("existing_pv", e.target.checked)} />
-                Bestehende PV-Anlage erweitern
+                Extend existing PV system
               </label>
               {form.existing_pv && (
-                <Field label="Inbetriebnahme Bestandsanlage" hint="Entscheidet, welche Vergütungs-/Steuerungsregeln gelten.">
+                <Field label="Commissioning of existing system" hint="Determines which remuneration/control rules apply.">
                   <input className="inp" type="date" value={form.existing_pv_commissioning ?? ""} onChange={(e) => set("existing_pv_commissioning", e.target.value || null)} />
                 </Field>
               )}
@@ -160,18 +160,18 @@ export default function Home() {
               <div className="flex gap-2 pt-1">
                 <button onClick={analyze} disabled={loading}
                   className="flex-1 rounded-lg bg-teal-600 py-2.5 font-semibold text-white hover:bg-teal-700 disabled:opacity-50">
-                  {loading ? "Analysiere…" : "Analysieren"}
+                  {loading ? "Analyzing…" : "Analyze"}
                 </button>
                 <button onClick={() => setForm(BRAUNSCHWEIG)} className="rounded-lg border border-slate-300 px-3 text-sm hover:bg-slate-50">
-                  Beispiel
+                  Example
                 </button>
               </div>
               {error && <p className="text-xs text-rose-600">{error}</p>}
             </div>
           </Card>
           <p className="px-1 text-[11px] leading-snug text-slate-400">
-            Prototyp · Quellenbasierte Orientierung, <strong>nicht rechtsverbindlich</strong>.
-            Keine vollständige Fachplanung. Datenbasis Braunschweig / BS|Netz / Niedersachsen.
+            Prototype · Source-based guidance, <strong>not legally binding</strong>.
+            Not a complete professional plan. Data basis: Braunschweig / BS|Netz / Niedersachsen.
           </p>
         </div>
 
@@ -193,11 +193,11 @@ function Header() {
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
         <div className="flex h-9 w-9 rotate-45 items-center justify-center rounded bg-teal-600" />
         <div>
-          <h1 className="text-lg font-bold leading-none text-slate-800">KI-PV-Assistent</h1>
-          <p className="text-xs text-slate-500">Quellenbasierte Orientierung für PV, Speicher, Wallbox & Wärmepumpe</p>
+          <h1 className="text-lg font-bold leading-none text-slate-800">AI PV Assistant</h1>
+          <p className="text-xs text-slate-500">Source-based guidance for PV, battery storage, wallbox & heat pump</p>
         </div>
         <span className="ml-auto rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
-          nicht rechtsverbindlich
+          not legally binding
         </span>
       </div>
     </header>
@@ -210,11 +210,11 @@ function EmptyState() {
       <div className="flex flex-col items-center gap-3 py-12 text-center text-slate-400">
         <div className="text-4xl">☀️</div>
         <p className="max-w-md text-sm">
-          Erfassen Sie Ihr Projekt links und klicken Sie <strong>Analysieren</strong>.
-          Sie erhalten eine quellenbasierte Einschätzung mit aktuellen Regeln,
-          einer technischen Ersteinschätzung und nächsten Schritten.
+          Capture your project on the left and click <strong>Analyze</strong>.
+          You will receive a source-based assessment with current rules,
+          an initial technical assessment and next steps.
         </p>
-        <p className="text-xs">Tipp: „Beispiel" lädt ein Einfamilienhaus in Braunschweig.</p>
+        <p className="text-xs">Tip: “Example” loads a single-family house in Braunschweig.</p>
       </div>
     </Card>
   );
@@ -239,20 +239,20 @@ function Results({ result, highlight, onChip, onExport }: {
   return (
     <>
       {/* metrics */}
-      <Card title="Technische Ersteinschätzung" right={
+      <Card title="Initial technical assessment" right={
         <button onClick={onExport} className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700">
-          PDF-Onepager
+          PDF one-pager
         </button>}>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="sm:col-span-1"><ScoreGauge score={assessment.score} suitability={assessment.suitability} /></div>
-          <Metric label="Leistung" value={assessment.pv_kwp ? `${assessment.pv_kwp} kWp` : "—"} />
-          <Metric label="Jahresertrag (grob)" value={assessment.annual_yield_kwh ? `${assessment.annual_yield_kwh.toLocaleString("de-DE")} kWh` : "—"} hint="Erste Orientierung, keine Ertragsprognose." />
-          <Metric label="Autarkie (grob)" value={assessment.autarky_share != null ? `${Math.round(assessment.autarky_share * 100)} %` : "—"} hint="Anteil des Verbrauchs, der rechnerisch selbst gedeckt wird." />
+          <Metric label="Capacity" value={assessment.pv_kwp ? `${assessment.pv_kwp} kWp` : "—"} />
+          <Metric label="Annual yield (rough)" value={assessment.annual_yield_kwh ? `${assessment.annual_yield_kwh.toLocaleString("de-DE")} kWh` : "—"} hint="Initial orientation, not a yield forecast." />
+          <Metric label="Self-sufficiency (rough)" value={assessment.autarky_share != null ? `${Math.round(assessment.autarky_share * 100)} %` : "—"} hint="Share of consumption that is covered by self-generation in the calculation." />
         </div>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
           <span>📍 {context.address || context.plz || "—"}</span>
           {context.state && <span>· {context.state}</span>}
-          {context.grid_operator && <span>· Netzbetreiber: <strong className="text-slate-700">{context.grid_operator}</strong></span>}
+          {context.grid_operator && <span>· Grid operator: <strong className="text-slate-700">{context.grid_operator}</strong></span>}
         </div>
         {assessment.notes.length > 0 && (
           <ul className="mt-2 space-y-1 text-xs text-slate-500">{assessment.notes.map((n, i) => <li key={i}>• {n}</li>)}</ul>
@@ -261,7 +261,7 @@ function Results({ result, highlight, onChip, onExport }: {
 
       {/* clarifying questions */}
       {clarifying.length > 0 && (
-        <Card title="Rückfragen für eine genauere Einschätzung">
+        <Card title="Follow-up questions for a more precise assessment">
           <ul className="space-y-2">
             {clarifying.map((q) => (
               <li key={q.field} className="rounded-lg bg-amber-50 p-2.5 text-sm">
@@ -274,13 +274,13 @@ function Results({ result, highlight, onChip, onExport }: {
       )}
 
       {/* answer */}
-      <Card title="Quellenbasierte Einschätzung" right={answer.cached ? <span className="text-xs text-slate-400">aus Cache</span> : null}>
+      <Card title="Source-based assessment" right={answer.cached ? <span className="text-xs text-slate-400">from cache</span> : null}>
         <AnswerView answer={answer.answer} citations={answer.citations} onChip={onChip} />
         <p className="mt-3 border-t border-slate-100 pt-2 text-[11px] italic text-slate-400">{answer.disclaimer}</p>
       </Card>
 
       {/* rules checklist */}
-      <Card title="Regeln auf einen Blick">
+      <Card title="Rules at a glance">
         <div className="space-y-3">
           {(["valid", "announced", "expired"] as const).map((s) => {
             const items = byStatus(s);
@@ -303,29 +303,29 @@ function Results({ result, highlight, onChip, onExport }: {
       </Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="Anlagenüberblick (objektzentriert)"><HouseDiagram measures={context.measures} /></Card>
-        <Card title="Standort"><MapView lat={context.lat} lon={context.lon} label={context.grid_operator ?? undefined} /></Card>
+        <Card title="System overview (object-centered)"><HouseDiagram measures={context.measures} /></Card>
+        <Card title="Location"><MapView lat={context.lat} lon={context.lon} label={context.grid_operator ?? undefined} /></Card>
       </div>
 
-      <Card title="Quellen & Rechtsstand">
+      <Card title="Sources & legal status">
         <SourcePanel rules={answer.applicable_rules} highlight={highlight} />
       </Card>
 
-      <Card title="KI-Potenzialanalyse Dach (Plausibilisierung)"><RoofVisionPanel /></Card>
+      <Card title="AI roof potential analysis (plausibility check)"><RoofVisionPanel /></Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="Nächste Schritte">
+        <Card title="Next steps">
           <ol className="list-inside list-decimal space-y-1 text-sm text-slate-700">
             {assessment.next_steps.map((s, i) => <li key={i}>{s}</li>)}
           </ol>
           {assessment.open_points.length > 0 && (
             <div className="mt-3 border-t border-slate-100 pt-2">
-              <p className="mb-1 text-xs font-semibold text-slate-500">Offene Punkte zur Klärung</p>
+              <p className="mb-1 text-xs font-semibold text-slate-500">Open points to clarify</p>
               <ul className="space-y-1 text-sm text-slate-600">{assessment.open_points.map((p, i) => <li key={i}>• {p}</li>)}</ul>
             </div>
           )}
         </Card>
-        <Card title="Fragen an den Fachbetrieb">
+        <Card title="Questions for the installer">
           <ul className="space-y-1.5 text-sm text-slate-700">
             {assessment.installer_questions.map((q, i) => <li key={i} className="flex gap-2"><span className="text-teal-500">?</span>{q}</li>)}
           </ul>

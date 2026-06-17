@@ -19,19 +19,19 @@ export function RoofVisionPanel() {
     <div className="space-y-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/roof_drone.jpg" alt="Beispiel-Luftbild Dach" className="h-40 w-full rounded-lg object-cover" />
+        <img src="/images/roof_drone.jpg" alt="Example aerial roof image" className="h-40 w-full rounded-lg object-cover" />
         <div className="flex flex-col justify-center gap-2">
           <p className="text-xs text-slate-500">
-            KI-Schätzung der Modulzahl aus einem Luftbild — als <strong>Zusatz-Plausibilisierung</strong>,
-            nicht als verbindliche Auslegung.
+            AI estimate of the number of modules from an aerial image — as an <strong>additional plausibility check</strong>,
+            not as a binding interpretation.
           </p>
           <div className="flex gap-2">
             <button onClick={() => run()} disabled={loading}
               className="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
-              {loading ? "Analysiere…" : "Beispiel-Dach analysieren"}
+              {loading ? "Analyzing…" : "Analyze example roof"}
             </button>
             <label className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">
-              Eigenes Bild
+              Own image
               <input type="file" accept="image/*" className="hidden"
                 onChange={(e) => e.target.files?.[0] && run(e.target.files[0])} />
             </label>
@@ -43,7 +43,7 @@ export function RoofVisionPanel() {
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
           {res.estimated_modules != null && (
             <p className="font-medium text-slate-700">
-              Grobe Schätzung: ~{res.estimated_modules} Module
+              Rough estimate: ~{res.estimated_modules} modules
               {res.estimated_kwp ? ` (≈ ${res.estimated_kwp} kWp)` : ""}
             </p>
           )}

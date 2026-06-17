@@ -1,115 +1,115 @@
-# 🌱 KI-PV-Assistent — *Empowerment statt Verunsicherung*
+# 🌱 KI-PV-Assistent — *Empowerment statt Verunsicherung (empowerment instead of uncertainty)*
 
-> **KI-Hackathon Energie '26 · Challenge 3 (Plankton PV — „Energiewende von unten")**
+> **KI-Hackathon Energie '26 · Challenge 3 (Plankton PV — „Energiewende von unten" (grassroots energy transition))**
 >
-> Ein **unabhängiger, quellenbasierter** KI-Assistent, der aktuelle Regelwerke, Förderung sowie
-> Gebäude- und Standortdaten zu einer **verständlichen, nachvollziehbaren Ersteinschätzung** für
-> dezentrale Energieprojekte (PV, Speicher, Wallbox, Wärmepumpe) zusammenführt — **besser als eine
-> (möglicherweise halluzinierte) KI-Antwort**.
+> An **independent, source-based** AI assistant that brings together current regulations, funding,
+> and building and site data into an **understandable, traceable initial assessment** for
+> decentralized energy projects (PV, storage, wallbox, heat pump) — **better than a
+> (potentially hallucinated) AI answer**.
 
 ---
 
-## Das Problem
+## The Problem
 
-Wer eine PV-Anlage, einen Speicher, eine Wallbox oder Wärmepumpe plant, steht vor widersprüchlichen
-Informationen: unverständliche Gesetzestexte, veraltete oder spekulative Presse, halluzinierende
-Chatbots und werbegetriebene Plattformen. Die Folge (laut Plankton PV): **Anlagen werden gar nicht
-gebaut – oder profitoptimiert zu klein.** Belastbare Informationen sind schwer zu finden.
+Anyone planning a PV system, a storage battery, a wallbox, or a heat pump faces contradictory
+information: incomprehensible legal texts, outdated or speculative press coverage, hallucinating
+chatbots, and advertising-driven platforms. The result (according to Plankton PV): **systems don't
+get built at all – or are kept profit-optimized and too small.** Reliable information is hard to find.
 
-## Die Idee
+## The Idea
 
-**Belastbare, quellenbasierte Wissensbasis  ➕  Projektkontext  ➡️  tiefgründig, aber nicht
-überfordernd informierte Nutzer\*innen.**
+**Reliable, source-based knowledge base  ➕  project context  ➡️  deeply, but not
+overwhelmingly informed users.**
 
-Der Clou ist eine **strukturierte Wissensbasis**: Jede Regel ist ein Datensatz mit **Quelle,
-Rechts-/Versionsstand und Gültigkeits-Flag** (`gilt aktuell` / `angekündigt` / `veraltet` /
-`unklar`). Ein deterministischer Abgleich gegen den Projektkontext entscheidet, **welche** Regeln
-gelten; das LLM **formuliert** die Antwort ausschließlich aus diesen Regeln und **zitiert jede
-Aussage**. Fragen außerhalb der Wissensbasis werden offen als „nicht abgedeckt" markiert statt
-erfunden.
+The key is a **structured knowledge base**: every rule is a record with **source,
+legal/version status, and a validity flag** (`valid` / `announced` / `outdated` /
+`unclear`). A deterministic match against the project context decides **which** rules
+apply; the LLM **phrases** the answer exclusively from those rules and **cites every
+statement**. Questions outside the knowledge base are openly marked as "not covered" rather than
+made up.
 
 ---
 
-## Features (und wie sie die Challenge erfüllen)
+## Features (and how they fulfill the challenge)
 
-| Feature | Challenge | Jury-Kriterium |
+| Feature | Challenge | Jury criterion |
 |---|---|---|
-| Strukturierte, quellenbasierte Wissensbasis mit Gültigkeits-Flags | §1, **Req 3** | Technik / Validierung |
-| Quellenbasierte Antworten mit Zitaten + Quellen-Panel + „Stand"-Datum | §2, **Req 1** | Technik / Problemverständnis |
-| Projektkontext erfassen + **proaktive Rückfragen** + projektspezifischer Abgleich | §3, **Req 2** | Nutzerzentrierung |
-| Deterministische technische Ersteinschätzung (getestet) | §4 | Validierung |
-| Dashboard: Formular, Maßnahmen, **objektzentrierte Hausgrafik**, Karte, Checkliste, Score, nächste Schritte | §7 | Reife / Präsentation |
-| **KI-Ingestion** (Rohtext → Regel-Entwürfe) | §1 | Technik / Skalierung |
-| **„Fragen an den Fachbetrieb"** | Task | Nutzerzentrierung |
-| KI-Potenzialanalyse Dach (Vision, als Plausibilisierung) | Erweiterung | Technik (Wow) |
-| PDF-Onepager-Export | §8 | Reife |
-| Tooltips + dauerhafter „nicht rechtsverbindlich"-Hinweis | §6 | Nutzerzentrierung |
+| Structured, source-based knowledge base with validity flags | §1, **Req 3** | Technology / validation |
+| Source-based answers with citations + source panel + "as of" date | §2, **Req 1** | Technology / problem understanding |
+| Capture project context + **proactive follow-up questions** + project-specific matching | §3, **Req 2** | User focus |
+| Deterministic technical initial assessment (tested) | §4 | Validation |
+| Dashboard: form, measures, **object-centric house graphic**, map, checklist, score, next steps | §7 | Maturity / presentation |
+| **AI ingestion** (raw text → rule drafts) | §1 | Technology / scaling |
+| **"Questions for the specialist contractor"** | Task | User focus |
+| AI roof potential analysis (vision, as a plausibility check) | Extension | Technology (wow) |
+| PDF one-pager export | §8 | Maturity |
+| Tooltips + persistent "not legally binding" notice | §6 | User focus |
 
-**Konkreter Beispielkontext:** Einfamilienhaus in **Braunschweig**, Netzbetreiber **BS|Netz**,
-Baurecht **Niedersachsen (NBauO)**.
+**Concrete example context:** single-family house in **Braunschweig**, grid operator **BS|Netz**,
+building law **Niedersachsen (NBauO)**.
 
 ---
 
-## Architektur
+## Architecture
 
 ```
                     ┌─────────────────────────────┐
-   Nutzer\*in  ───▶ │   Next.js Dashboard (DE)     │   Karte: Leaflet + OpenStreetMap (kein Key)
-                    │  Formular · Antwort · Quellen │
+   User\*      ───▶ │   Next.js Dashboard (DE)     │   Map: Leaflet + OpenStreetMap (no key)
+                    │  Form · Answer · Sources     │
                     └───────────────┬─────────────┘
                                     │ REST (JSON)
                     ┌───────────────▼─────────────┐
                     │      FastAPI Backend         │
                     │                              │
-   Adresse ───────▶ │  geo  (Nominatim → NI/BS|Netz)│
-                    │  retrieval (applies_if-Filter)│◀── Wissensbasis: rules/*.yaml
-   Frage  ────────▶ │  answer  (LLM, nur Quellen)   │     (Quelle, Stand, gilt/angekündigt/veraltet)
-   Gebäudedaten ──▶ │  assessment (deterministisch) │
-   Dachfoto ──────▶ │  vision  (Plausibilisierung)  │── LLM via OpenRouter (DeepSeek / Qwen-VL)
-                    │  ingest  (Text → Regel-Entwürfe)│
+   Address ───────▶ │  geo  (Nominatim → NI/BS|Netz)│
+                    │  retrieval (applies_if filter)│◀── Knowledge base: rules/*.yaml
+   Question ──────▶ │  answer  (LLM, sources only)  │     (source, as of, valid/announced/outdated)
+   Building data ─▶ │  assessment (deterministic)   │
+   Roof photo ────▶ │  vision  (plausibility check) │── LLM via OpenRouter (DeepSeek / Qwen-VL)
+                    │  ingest  (text → rule drafts) │
                     └─────────────────────────────┘
 ```
 
-**Prinzip:** Retrieval ist **deterministisch** (nachvollziehbar, testbar). Das LLM **formuliert nur**
-über bereits ausgewählte Regeln und darf kein Außenwissen verwenden → keine Halluzination. Ohne
-LLM-Key liefert das Backend deterministische Template-Antworten; bei Netzfehlern greift ein Demo-Cache.
+**Principle:** Retrieval is **deterministic** (traceable, testable). The LLM **only phrases**
+answers over already-selected rules and may not use external knowledge → no hallucination. Without
+an LLM key, the backend delivers deterministic template answers; on network errors, a demo cache kicks in.
 
 ---
 
-## Tech-Stack
+## Tech stack
 
 - **Frontend:** Next.js 16 (App Router, TypeScript, Tailwind v4), Leaflet/OpenStreetMap.
-- **Backend:** Python FastAPI, verwaltet mit **uv**; Pydantic-Schemas; YAML-Wissensbasis.
-- **LLM:** **OpenRouter** (OpenAI-kompatibel). Kosten-optimiert mit **Chinese Models**:
-  - Text/Antworten + Ingestion: `deepseek/deepseek-v4-flash`
-  - Vision (Dachanalyse): `qwen/qwen3-vl-32b-instruct`
-- **Geodaten:** Nominatim (Geocoding) + PLZ→Netzbetreiber-Tabelle — **ohne Google-Key**.
+- **Backend:** Python FastAPI, managed with **uv**; Pydantic schemas; YAML knowledge base.
+- **LLM:** **OpenRouter** (OpenAI-compatible). Cost-optimized with **Chinese Models**:
+  - Text/answers + ingestion: `deepseek/deepseek-v4-flash`
+  - Vision (roof analysis): `qwen/qwen3-vl-32b-instruct`
+- **Geodata:** Nominatim (geocoding) + postal-code→grid-operator table — **without a Google key**.
 
 ---
 
-## Repo-Struktur
+## Repo structure
 
 ```
 backend/   FastAPI: app/knowledge (rules/*.yaml + loader), app/services
            (geo, retrieval, answer, assessment, vision, ingest, llm), tests/ (pytest)
-frontend/  Next.js Dashboard + /onepager Druckseite, components/, lib/
-docs/      challenge/ (Aufgabe), spec.md, sources.md (Quellen-Nachweis), demo-script.md
+frontend/  Next.js dashboard + /onepager print page, components/, lib/
+docs/      challenge/ (task), spec.md, sources.md (provenance log), demo-script.md
 ```
 
 ---
 
-## Setup & Start
+## Setup & start
 
-### 1) Backend (Port 8000)
+### 1) Backend (port 8000)
 ```bash
 cd backend
 uv venv && uv pip install -e .          # Python-Umgebung + Abhängigkeiten
 cp .env.example .env                    # OPENROUTER_API_KEY eintragen (oder aus ~/.bashrc)
 uv run uvicorn app.main:app --reload --port 8000
 ```
-> Ohne `OPENROUTER_API_KEY` läuft alles weiter (deterministische Antworten + Demo-Cache).
+> Without `OPENROUTER_API_KEY`, everything keeps working (deterministic answers + demo cache).
 
-### 2) Frontend (Port 3000)
+### 2) Frontend (port 3000)
 ```bash
 cd frontend
 npm install
@@ -122,7 +122,7 @@ npm run dev      # http://localhost:3000
 cd backend && uv run pytest          # 20 Tests: Retrieval, Geo, Assessment, Antwort/Anti-Halluzination
 ```
 
-### KI-Ingestion (Wissensbasis erweitern)
+### AI ingestion (extend the knowledge base)
 ```bash
 cd backend
 uv run python -m app.services.ingest ../docs/ingestion_sample.txt \
@@ -132,33 +132,33 @@ uv run python -m app.services.ingest ../docs/ingestion_sample.txt \
 
 ---
 
-## So werden die Pflicht-Anforderungen erfüllt
+## How the mandatory requirements are met
 
-- **Req 1 – quellenbasierte Antwort:** Beispiel Braunschweig/BS|Netz → jede Aussage mit Regel-ID +
-  Quelle + Rechtsstand (Quellen-Panel, „Stand"-Datum).
-- **Req 2 – Nutzereingaben → projektspezifisch:** Intake-Formular speist `ProjectContext`; der
-  `applies_if`-Filter + die technische Berechnung leiten projektspezifische Aussagen ab.
-- **Req 3 – gültig vs. angekündigt vs. veraltet:** Gültigkeits-Flag je Regel; Ampel-Anzeige
-  (z. B. Einspeisevergütung *gilt*, Absenkung 08/2026 *angekündigt*, 70 %-Regel *veraltet*).
+- **Req 1 – source-based answer:** example Braunschweig/BS|Netz → every statement with rule ID +
+  source + legal status (source panel, "as of" date).
+- **Req 2 – user input → project-specific:** the intake form feeds `ProjectContext`; the
+  `applies_if` filter + the technical calculation derive project-specific statements.
+- **Req 3 – valid vs. announced vs. outdated:** validity flag per rule; traffic-light display
+  (e.g. feed-in tariff *valid*, reduction 08/2026 *announced*, 70% rule *outdated*).
 
-## Sinnvoller KI-Einsatz (Jury-Kriterium 3)
-1. **Grounded Generation** – LLM formuliert nur aus geprüften Quellen, mit Zitaten, ohne Außenwissen.
-2. **Vision** – grobe Dach-Potenzialanalyse aus Foto (bewusst als Plausibilisierung, mit Unsicherheiten).
-3. **Ingestion** – LLM strukturiert Rohtexte in Regel-Entwürfe (Skalierung der Wissensbasis).
-
----
-
-## Grenzen / „Not part of the challenge"
-Keine Rechtsberatung, keine vollständige Fachplanung, keine verbindliche Wirtschaftlichkeit, keine
-Live-Netzanschlussprozesse, keine echten Installationsangebote, keine flächendeckende
-Netzbetreiber-Abdeckung. Zahlenwerte (z. B. Vergütungssätze) sind stichtagsabhängig und vor einer
-Entscheidung zu verifizieren (siehe [`docs/sources.md`](docs/sources.md)).
-
-## Ausblick
-Mehr Netzbetreiber & Bundesländer, automatischer Ingestion-Crawler mit Diff/Review-Workflow,
-Anbindung Google Solar API / Solarkataster, strukturierte Ausschreibung (Tender) an Fachbetriebe,
-lernende Detailtiefe je Nutzer\*in.
+## Meaningful use of AI (jury criterion 3)
+1. **Grounded generation** – the LLM phrases answers only from verified sources, with citations, without external knowledge.
+2. **Vision** – rough roof potential analysis from a photo (deliberately as a plausibility check, with uncertainties).
+3. **Ingestion** – the LLM structures raw texts into rule drafts (scaling the knowledge base).
 
 ---
 
-*Prototyp für den KI-Hackathon Energie '26. Quellenbasierte Orientierung, **nicht rechtsverbindlich**.*
+## Limits / "Not part of the challenge"
+No legal advice, no complete professional planning, no binding economic feasibility, no
+live grid-connection processes, no real installation quotes, no nationwide
+grid-operator coverage. Numeric values (e.g. tariff rates) depend on the effective date and must be
+verified before a decision (see [`docs/sources.md`](docs/sources.md)).
+
+## Outlook
+More grid operators & federal states, an automated ingestion crawler with diff/review workflow,
+integration of the Google Solar API / solar cadastre, structured tendering to specialist contractors,
+adaptive level of detail per user.
+
+---
+
+*Prototype for the KI-Hackathon Energie '26. Source-based orientation, **not legally binding**.*

@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "KI-PV-Assistent — quellenbasierte Orientierung für Energieprojekte",
+  title: "AI PV Assistant — source-based guidance for energy projects",
   description:
-    "Unabhängiger, quellenbasierter KI-Assistent für PV, Speicher, Wallbox und Wärmepumpe. Regeln, Förderung und Standortdaten verständlich zusammengeführt.",
+    "Independent, source-based AI assistant for PV, battery storage, wallbox and heat pump. Rules, funding and location data brought together clearly.",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="de" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-800">{children}</body>
     </html>
   );

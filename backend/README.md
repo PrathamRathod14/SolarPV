@@ -1,7 +1,7 @@
 # KI-PV-Assistent — Backend (FastAPI)
 
-Quellenbasierter PV-Assistent. Siehe das [Root-README](../README.md) für Gesamtüberblick, Setup und
-Architektur.
+Source-based PV assistant. See the [root README](../README.md) for an overall overview, setup, and
+architecture.
 
 ```bash
 uv venv && uv pip install -e .

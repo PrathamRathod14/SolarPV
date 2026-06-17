@@ -102,36 +102,36 @@ def retrieve(rules: list[KBRule], ctx: ProjectContext) -> dict[str, list[KBRule]
 
 
 def generate_clarifying_questions(ctx: ProjectContext) -> list[ClarifyingQuestion]:
-    """Ask only for decisive missing inputs (the 'Ich frage dich' behavior)."""
+    """Ask only for decisive missing inputs (the 'I ask you' behavior)."""
     q: list[ClarifyingQuestion] = []
     if not ctx.state and not ctx.address and not ctx.plz:
         q.append(ClarifyingQuestion(
             field="address",
-            question="Wie lautet die Adresse oder Postleitzahl des Gebäudes?",
-            why="Bestimmt Bundesland (Baurecht) und zuständigen Netzbetreiber.",
+            question="What is the address or postal code of the building?",
+            why="Determines the state (building law) and the responsible grid operator.",
         ))
     if ctx.existing_pv and not ctx.existing_pv_commissioning:
         q.append(ClarifyingQuestion(
             field="existing_pv_commissioning",
-            question="Wann wurde die bestehende PV-Anlage in Betrieb genommen (Datum)?",
-            why="Die Regeln zu Vergütung und Steuerbarkeit haben sich mehrfach geändert — das Datum entscheidet, welche gelten.",
+            question="When was the existing PV system commissioned (date)?",
+            why="The rules on feed-in tariffs and controllability have changed several times — the date decides which ones apply.",
         ))
     if "pv" in ctx.measures and ctx.planned_pv_kwp is None and ctx.roof_area_m2 is None:
         q.append(ClarifyingQuestion(
             field="roof_area_m2",
-            question="Wie groß ist die nutzbare Dachfläche (m²) bzw. welche Anlagengröße (kWp) ist geplant?",
-            why="Bestimmt Leistung, Vergütungsstufe, Smart-Meter-Pflicht (>7 kW) und 60 %-Regel.",
+            question="How large is the usable roof area (m2), or what system size (kWp) is planned?",
+            why="Determines capacity, feed-in tariff tier, smart-meter requirement (>7 kW) and the 60% rule.",
         ))
     if "pv" in ctx.measures and ctx.annual_consumption_kwh is None:
         q.append(ClarifyingQuestion(
             field="annual_consumption_kwh",
-            question="Wie hoch ist der jährliche Stromverbrauch (kWh)?",
-            why="Beeinflusst Eigenverbrauch, Voll- vs. Teileinspeisung und die Speichergröße.",
+            question="What is the annual electricity consumption (kWh)?",
+            why="Affects self-consumption, full vs. partial feed-in and the battery size.",
         ))
     if "wallbox" in ctx.measures and ctx.planned_wallbox_kw is None:
         q.append(ClarifyingQuestion(
             field="planned_wallbox_kw",
-            question="Welche Wallbox-Leistung ist geplant (z. B. 11 kW oder 22 kW)?",
-            why="Bis 11 kW nur Anmeldung, über 11 kW ist eine Genehmigung des Netzbetreibers nötig.",
+            question="What wallbox power is planned (e.g. 11 kW or 22 kW)?",
+            why="Up to 11 kW only registration is needed; above 11 kW approval from the grid operator is required.",
         ))
     return q

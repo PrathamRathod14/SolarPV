@@ -7,6 +7,10 @@
 > decentralized energy projects (PV, storage, wallbox, heat pump) — **better than a
 > (potentially hallucinated) AI answer**.
 
+## Demo
+
+[▶ Watch the SolarPV demo](docs/media/SolarPV.mp4)
+
 ---
 
 ## The Problem
